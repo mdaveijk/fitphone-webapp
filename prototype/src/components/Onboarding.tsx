@@ -1,9 +1,12 @@
+import { readOnboardingName } from "../lib/onboarding-name";
 import { CircularNavigation, type FitphoneStep } from "./CircularNavigation";
 import { Icon } from "./Icon";
+import { NameEntry, PersonalGreeting } from "./NameEntry";
 
 const INTRO_VIDEO_URL = "https://www.youtube.com/watch?v=Vi4BNek2lWU&pp=ygUYRml0cGhvbmUgZGUgdmllciBzdGFwcGVu";
 const INTRO_VIDEO_PATH = "/introductievideo";
 const METHOD_PATH = "/hoe-werkt-het";
+const NAME_PATH = "/je-naam";
 
 const steps = [
   {
@@ -36,27 +39,35 @@ export function Onboarding({ path }: { path: string }) {
   const step = steps.find((item) => item.href === path);
   const isMethod = path === METHOD_PATH;
   const isVideo = path === INTRO_VIDEO_PATH;
-  const isWelcome = !step && !isMethod && !isVideo;
-  const title = step?.title ?? (isMethod ? "Hoe werkt het?" : "Introductievideo");
+  const isName = path === NAME_PATH;
+  const isWelcome = !step && !isMethod && !isVideo && !isName;
+  const title = isName ? "Wat is je naam?" : step?.title ?? (isMethod ? "Hoe werkt het?" : "Introductievideo");
 
   return (
-    <div className="onboarding">
+    <div className={isName ? "onboarding onboarding-name" : "onboarding"}>
       <title>{isWelcome ? "Welkom bij Fitphone" : `${title} · Fitphone`}</title>
       <div className="onboarding-shell">
         <header className="onboarding-header">
+          {isName && (
+            <a className="name-entry-back" href="/" aria-label="Terug naar welkom">
+              <Icon name="arrow-right" size={24} />
+            </a>
+          )}
           <a className="onboarding-brand" href="/">
             <img src="/favicon.svg" width="28" height="28" alt="" />
             Fitphone
           </a>
         </header>
-        {isWelcome ? (
+        {isName ? (
+          <NameEntry title={title} nextHref={steps[0].href} />
+        ) : isWelcome ? (
           <main className="onboarding-main">
             <h1 className="onboarding-title">Welkom bij Fitphone!</h1>
             <CircularNavigation steps={steps} />
             <div className="onboarding-actions">
               <a
                 className="onboarding-action onboarding-primary"
-                href={steps[0].href}
+                href={NAME_PATH}
               >
                 Aan de slag!
               </a>
@@ -85,6 +96,7 @@ export function Onboarding({ path }: { path: string }) {
               </span>
             )}
             <h1 className="onboarding-title">{title}</h1>
+            {path === steps[0].href && <PersonalGreeting name={readOnboardingName()} />}
             {isMethod ? (
               <ol className="onboarding-method">
                 {steps.map(({ href, title, icon, description }) => (

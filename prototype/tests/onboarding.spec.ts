@@ -78,9 +78,37 @@ test("each orbit link and introductory action opens its destination", async ({ p
   const start = page.getByRole("link", { name: "Aan de slag!" });
   await expect(start).toHaveCSS("color", "rgb(255, 255, 255)");
   await start.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wat is je naam?" })).toBeVisible();
+  await page.getByRole("button", { name: "Verder" }).click();
   await expect(page).toHaveURL(/\/check$/);
   await expect(page.getByRole("heading", { level: 1, name: "Check", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welkom!", exact: true })).toBeVisible();
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
+});
+
+test("previews an optional name and remembers it after continuing", async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/je-naam");
+  const field = page.getByRole("textbox", { name: "Je naam (optioneel)" });
+  await field.fill("  Sam  ");
+  await expect(page.getByRole("heading", { name: "Welkom, Sam!", exact: true })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("name-390.png") });
+  await field.press("Enter");
+  await expect(page).toHaveURL(/\/check$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Welkom, Sam!", exact: true })).toBeVisible();
+
+  await page.goto("/je-naam");
+  await expect(field).toHaveValue("Sam");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await field.fill("Abc".repeat(34));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await field.fill("   ");
+  await page.getByRole("button", { name: "Verder" }).click();
+  await expect(page.getByRole("heading", { name: "Welkom!", exact: true })).toBeVisible();
+  await page.goto("/je-naam");
+  await page.getByRole("link", { name: "Terug naar welkom" }).click();
+  await expect(page.getByRole("heading", { name: "Welkom bij Fitphone!" })).toBeVisible();
 });
 
 test("reduced motion is paused by default and allows explicit playback", async ({ page }) => {

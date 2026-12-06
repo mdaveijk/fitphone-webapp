@@ -1,6 +1,8 @@
 export type IconName =
   | "phone"
   | "arrow"
+  | "arrow-right"
+  | "person"
   | "upload"
   | "check"
   | "shield"
@@ -18,6 +20,8 @@ const paths: Record<IconName, string> = {
   phone:
     "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM11 18h2",
   arrow: "m9 5 7 7-7 7",
+  "arrow-right": "M4 12h16m-7-7 7 7-7 7",
+  person: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-1a9 7 0 0 1 18 0v1",
   upload: "M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5",
   check: "m5 12 4 4L19 6",
   shield: "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Zm-4 9 3 3 5-6",

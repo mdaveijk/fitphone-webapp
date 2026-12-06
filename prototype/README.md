@@ -18,6 +18,7 @@ Open http://localhost:5173 for the welcome screen or http://localhost:5173/check
 - The reusable [`CircularNavigation`](src/components/CircularNavigation.tsx) component handles pause and resume. Focusing or pressing a step pauses the orbit. A reduced-motion preference starts it paused, with the option to resume it explicitly.
 - In [`onboarding.css`](src/onboarding.css), edit `--orbit-duration` and `--orbit-direction` for speed and direction, `--orbit-radius`, `--orbit-circle-size` and `--orbit-centre-size` for geometry, and the colour variables in `.onboarding` and `.circular-navigation` for the palette. Keep the sum of the radius and half the step diameter below 50% to fit inside the orbit container. Keep the radius greater than half the combined centre and step diameters to avoid overlap.
 - Check, Choose, Challenge and Change lead to simple placeholder screens. The introductory video link uses `INTRO_VIDEO_URL` in [`Onboarding.tsx`](src/components/Onboarding.tsx).
+- **Aan de slag!** opens the optional name step. **Verder** continues to Check and remembers the name in this browser for the greeting. Continuing with an empty field clears a previously saved name.
 
 ## Tests
 

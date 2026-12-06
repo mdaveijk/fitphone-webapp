@@ -322,6 +322,145 @@
   font-size: 13px;
 }
 
+.onboarding-name {
+  padding-block: 20px 24px;
+}
+
+.onboarding-name .onboarding-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 44px);
+}
+
+.onboarding-name .onboarding-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.onboarding-name .onboarding-brand {
+  justify-self: center;
+  color: var(--onboarding-accent);
+  font-size: 24px;
+}
+
+.name-entry-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border-radius: 12px;
+}
+
+.name-entry-back:hover {
+  background: var(--onboarding-card);
+}
+
+.name-entry-back svg {
+  transform: rotate(180deg);
+}
+
+.name-entry,
+.name-entry-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.name-entry {
+  gap: clamp(24px, 4vh, 36px);
+  padding-top: clamp(36px, 6vh, 58px);
+}
+
+.name-entry-intro .onboarding-step-icon {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 16px;
+  border-radius: 21px;
+  background: var(--onboarding-card);
+}
+
+.name-entry .onboarding-title {
+  text-align: left;
+}
+
+.name-entry-intro p {
+  margin-top: 9px;
+  color: var(--onboarding-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.name-entry-form {
+  gap: 22px;
+}
+
+.name-entry-field label {
+  display: inline-block;
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#onboarding-name {
+  min-height: 54px;
+  padding: 10px 14px;
+  border-color: #b08a71;
+  border-radius: 13px;
+  color: var(--onboarding-ink);
+  caret-color: var(--onboarding-orange);
+  font-size: 18px;
+}
+
+#onboarding-name:focus {
+  border-color: var(--onboarding-orange);
+  outline: 2px solid var(--onboarding-orange);
+  outline-offset: -2px;
+}
+
+.personal-greeting {
+  display: grid;
+  gap: 5px;
+  padding: 16px 18px;
+  border-radius: 17px;
+  background: var(--onboarding-card);
+  overflow-wrap: anywhere;
+}
+
+.personal-greeting h2 {
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.personal-greeting p {
+  color: var(--onboarding-muted);
+}
+
+.personal-greeting .personal-greeting-label {
+  color: var(--onboarding-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+
+.name-entry-submit {
+  position: relative;
+  min-height: 54px;
+  margin-top: auto;
+  padding-inline: 46px;
+  border-radius: 16px;
+  font-size: 17px;
+}
+
+.name-entry-submit svg {
+  position: absolute;
+  right: 16px;
+}
+
 @media (min-width: 540px) {
   .onboarding {
     background: var(--onboarding-surround);
@@ -334,5 +473,9 @@
     border-radius: 28px;
     background: var(--onboarding-background);
     box-shadow: 0 14px 40px #4f321017;
+  }
+
+  .onboarding-name .onboarding-shell {
+    min-height: min(736px, calc(100svh - 44px));
   }
 }
