@@ -1130,9 +1130,10 @@ main {
   padding: 5px;
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *:before,
-  *:after {
+  .app-shell,
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
     animation: none !important;
     transition: none !important;
   }

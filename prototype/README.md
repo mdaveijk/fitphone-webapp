@@ -1,18 +1,27 @@
-# Fitphone Check — screenshot recognition prototype
+# Fitphone prototype
 
-A standalone, mobile-first React + TypeScript + Vite application. Repository inspection found only the root README and Git configuration, with no application, components, Check flow, graphs or persistence to reuse. This prototype lives in its own directory and uses the supplied Fitphone homepage image as visual inspiration. It has a Check form and an overview of confirmed daily measurements.
+A mobile-first React, TypeScript and Vite application with a circular welcome screen and simple pages for the four Fitphone steps.
 
 ## Run
 
-Use Node.js 22.12+ (verified with Node 24) and npm:
+Use Node.js 22.12+ (verified with Node 24) and npm. From the repository root:
 
 ```sh
-cd prototype
 npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. To test on a phone on the same network, use the Network URL printed by Vite. Firewall access may need to be allowed. For deployment, serve the generated `dist/` directory over HTTPS.
+Open http://localhost:5173 for the welcome screen or http://localhost:5173/check for direct access to Check. To test on a phone on the same network, use the Network URL printed by Vite. Firewall access may need to be allowed. For deployment, serve the generated `dist/` directory over HTTPS and configure the host to serve `index.html` for the application routes.
+
+## Circular welcome screen
+
+- The reusable [`CircularNavigation`](src/components/CircularNavigation.tsx) component handles pause and resume. Focusing or pressing a step pauses the orbit. A reduced-motion preference starts it paused, with the option to resume it explicitly.
+- In [`onboarding.css`](src/onboarding.css), edit `--orbit-duration` and `--orbit-direction` for speed and direction, `--orbit-radius`, `--orbit-circle-size` and `--orbit-centre-size` for geometry, and the colour variables in `.onboarding` and `.circular-navigation` for the palette. Keep the sum of the radius and half the step diameter below 50% to fit inside the orbit container. Keep the radius greater than half the combined centre and step diameters to avoid overlap.
+- Check, Choose, Challenge and Change lead to simple placeholder screens. The introductory video link uses `INTRO_VIDEO_URL` in [`Onboarding.tsx`](src/components/Onboarding.tsx).
+
+## Tests
+
+Run the following commands from `prototype/`:
 
 ```sh
 npm test
@@ -20,7 +29,7 @@ npm run build
 npm run preview
 ```
 
-Browser tests use Playwright and generate non-personal test images in memory:
+The Playwright suite covers the circular welcome screen and its destinations:
 
 ```sh
 npx playwright install chromium
@@ -36,7 +45,10 @@ $env:PLAYWRIGHT_CHANNEL = 'msedge'
 npm run test:e2e
 ```
 
-OCR needs an internet connection to download Tesseract's worker, WebAssembly core and Dutch/English language models. Tests do not mock the OCR engine. A restricted network can prevent these tests from completing; parser and validation unit tests do not need network access. If a managed Windows network uses an enterprise certificate, Node 24 supports `$env:NODE_USE_SYSTEM_CA = '1'` before `npm ci`; retain TLS verification.
+<details>
+<summary>Earlier Check screenshot recognition prototype</summary>
+
+The notes below describe the earlier standalone prototype. Its source and unit tests remain in the repository. The active onboarding routes show the four Fitphone steps, and the Playwright configuration excludes the older prototype's browser specs.
 
 ## Demonstrate
 
@@ -122,14 +134,8 @@ Actual Tesseract OCR was also verified against all **six real JPEG screenshots s
 | iPhone pickups view                                 | Imports 100 total pickups and recognises Sunday, 11 September. The year is not displayed; entering a year completes the date. App pickup-frequency counts are not durations.                     |
 | iPhone weekly Screen Time view                      | Withholds Daily Average (7 h 24 m) and weekly Total Screen Time (44 h 25 m) from daily measurements.                                                                                             |
 
-Re-run the optional real-image test with the files in their original directory, or an ignored private fixture directory:
-
-```powershell
-$env:PLAYWRIGHT_CHANNEL = 'msedge'
-$env:FITPHONE_SCREENSHOT_DIR = 'C:\path\to\private-screenshots'
-npm run test:e2e -- real-screenshots
-```
-
 The opt-in test uses the six supplied filenames, stores diagnostic OCR reports only under ignored `test-results/`, and is skipped when `FITPHONE_SCREENSHOT_DIR` is unset. The screenshots and their raw OCR output are not committed. No pixel preprocessing was needed for these fixes; the changes target the observed OCR layouts. Actual iOS Safari/Android Chrome devices, other OS/vendor variants, further daily iOS total layouts and older mobile browsers remain unvalidated. These checks do not establish universal cross-platform accuracy.
 
 For user evaluation, test privately with original daily screenshots from both platforms. Check totals, date, count type and every app against the original; test multiple screenshots, a weekly overview (must not import weekly data as daily), wrong dates, missing fields, cancellation, network failure and storage denial. Store personal fixtures only in the ignored `private-screenshots/` directory and do not commit them. Generated browser screenshots/traces are also ignored under `test-results/`.
+
+</details>

@@ -6,6 +6,11 @@ export type IconName =
   | "shield"
   | "clock"
   | "chart"
+  | "target"
+  | "bolt"
+  | "sprout"
+  | "pause"
+  | "play"
   | "home"
   | "close"
   | "plus";
@@ -18,6 +23,11 @@ const paths: Record<IconName, string> = {
   shield: "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Zm-4 9 3 3 5-6",
   clock: "M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
   chart: "M5 20v-7m7 7V4m7 16V9",
+  target: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-5 0a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  bolt: "m13 2-8 12h6l-1 8 9-12h-6l1-8Z",
+  sprout: "M12 22v-9m0 3C6 16 3 12 3 7c5 0 9 3 9 9Zm0-3c0-6 3-10 9-10 0 6-3 10-9 10Z",
+  pause: "M9 5v14m6-14v14",
+  play: "M8 5v14l11-7L8 5Z",
   home: "m3 10 9-7 9 7v11h-6v-7H9v7H3V10Z",
   close: "m6 6 12 12M6 18 18 6",
   plus: "M12 5v14M5 12h14",

@@ -1,0 +1,11 @@
+{
+  "name": "fitphone-webapp",
+  "private": true,
+  "workspaces": ["prototype"],
+  "scripts": {
+    "dev": "npm run dev --workspace prototype --"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
