@@ -80,10 +80,15 @@ test("each orbit link and introductory action opens its destination", async ({ p
   await start.click();
   await expect(page.getByRole("heading", { level: 1, name: "Wat is je naam?" })).toBeVisible();
   await page.getByRole("button", { name: "Verder" }).click();
-  await expect(page).toHaveURL(/\/check$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Check", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Welkom!", exact: true })).toBeVisible();
-  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/stappen$/);
+  await expect(page.getByRole("heading", { name: "Nieuw bij Fitphone?" })).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
+  await page.getByRole("link", { name: "Bekijk het welkomstscherm" }).click();
+  await expect(page).toHaveURL(/\/welkom$/);
+  await expect(page.getByRole("navigation", { name: "De vier stappen van Fitphone" }).getByRole("link")).toHaveCount(4);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
 });
 
 test("previews an optional name and remembers it after continuing", async ({ page }, testInfo) => {
@@ -94,7 +99,9 @@ test("previews an optional name and remembers it after continuing", async ({ pag
   await expect(page.getByRole("heading", { name: "Welkom, Sam!", exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("name-390.png") });
   await field.press("Enter");
-  await expect(page).toHaveURL(/\/check$/);
+  await expect(page).toHaveURL(/\/stappen$/);
+  await expect(page.getByRole("heading", { name: "Nieuw bij Fitphone?" })).toBeVisible();
+  await page.getByRole("link", { name: "Home", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Welkom, Sam!", exact: true })).toBeVisible();
 
@@ -105,7 +112,8 @@ test("previews an optional name and remembers it after continuing", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await field.fill("   ");
   await page.getByRole("button", { name: "Verder" }).click();
-  await expect(page.getByRole("heading", { name: "Welkom!", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
   await page.goto("/je-naam");
   await page.getByRole("link", { name: "Terug naar welkom" }).click();
   await expect(page.getByRole("heading", { name: "Welkom bij Fitphone!" })).toBeVisible();

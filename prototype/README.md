@@ -1,6 +1,6 @@
 # Fitphone prototype
 
-A mobile-first React, TypeScript and Vite application with a circular welcome screen and simple pages for the four Fitphone steps.
+A mobile-first React, TypeScript and Vite application with circular onboarding, Home, and a Stappen tab that links to the four Fitphone steps.
 
 ## Run
 
@@ -11,14 +11,21 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173 for the welcome screen or http://localhost:5173/check for direct access to Check. To test on a phone on the same network, use the Network URL printed by Vite. Firewall access may need to be allowed. For deployment, serve the generated `dist/` directory over HTTPS and configure the host to serve `index.html` for the application routes.
+Open http://localhost:5173 to start. After onboarding, this address opens Home. The welcome screen is also available at `/welkom`. To test on a phone on the same network, use the Network URL printed by Vite. Firewall access may need to be allowed. For deployment, serve the generated `dist/` directory over HTTPS and configure the host to serve `index.html` for the application routes.
 
 ## Circular welcome screen
 
 - The reusable [`CircularNavigation`](src/components/CircularNavigation.tsx) component handles pause and resume. Focusing or pressing a step pauses the orbit. A reduced-motion preference starts it paused, with the option to resume it explicitly.
 - In [`onboarding.css`](src/onboarding.css), edit `--orbit-duration` and `--orbit-direction` for speed and direction, `--orbit-radius`, `--orbit-circle-size` and `--orbit-centre-size` for geometry, and the colour variables in `.onboarding` and `.circular-navigation` for the palette. Keep the sum of the radius and half the step diameter below 50% to fit inside the orbit container. Keep the radius greater than half the combined centre and step diameters to avoid overlap.
-- Check, Choose, Challenge and Change lead to simple placeholder screens. The introductory video link uses `INTRO_VIDEO_URL` in [`Onboarding.tsx`](src/components/Onboarding.tsx).
-- **Aan de slag!** opens the optional name step. **Verder** continues to Check and remembers the name in this browser for the greeting. Continuing with an empty field clears a previously saved name.
+- The introductory video link uses `INTRO_VIDEO_URL` in [`Onboarding.tsx`](src/components/Onboarding.tsx).
+- **Aan de slag!** opens the optional name step. **Verder** continues to Stappen and remembers the name in this browser for the Home greeting. Continuing with an empty field clears a previously saved name.
+- Home and Stappen use measurements, goals, challenges, journal entries and reflections saved in this browser for their activity states. Stappen shows **Nieuw bij Fitphone?** when there is no saved activity.
+- **Check → Gegevens invullen** saves manual screen time, counts and optional app usage against the entered date and device. Check shows the saved day and a seven-day view of screen time. Choose, the 24-hour challenge, Change and Dagboek also save locally. Kennis offers short tips by topic.
+
+## Choose and Kennis
+
+- Both screens use [`TopicCard`](src/components/TopicCard.tsx) and the theme tokens in [`topics.css`](src/topics.css). Choose stores custom goal names alongside existing goal selections in this browser.
+- Kennis opens a full-screen reader on small screens and a modal on larger screens. [`knowledge-topics.ts`](src/lib/knowledge-topics.ts) contains the labelled demonstration articles and the public Fitphone website fallback. Set `SHOW_PRACTICAL_TOOLS` to `true` to restore the three practical topics to the overview.
 
 ## Tests
 

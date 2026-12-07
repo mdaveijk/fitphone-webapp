@@ -1,0 +1,143 @@
+import { FITPHONE_STEPS } from "../lib/fitphone-steps";
+import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH, WELCOME_PATH } from "../lib/navigation";
+import { readOnboardingName } from "../lib/onboarding-profile";
+import { loadMeasurements } from "../lib/storage";
+import type { Measurement } from "../lib/types";
+import { getWellbeing } from "../lib/wellbeing";
+import { Icon } from "./Icon";
+import { formatDuration } from "./Overview";
+import { KnowledgeScreen } from "./KnowledgeScreen";
+import { JournalScreen } from "./WellbeingScreens";
+
+const tabs = [
+  { href: HOME_PATH, label: "Home", icon: "home" },
+  { href: STEPS_PATH, label: "Stappen", icon: "grid" },
+  { href: JOURNAL_PATH, label: "Dagboek", icon: "book" },
+  { href: KNOWLEDGE_PATH, label: "Kennis", icon: "bulb" },
+] as const;
+
+function readActivity() {
+  try {
+    return loadMeasurements();
+  } catch {
+    return null;
+  }
+}
+
+function Home({ activity }: { activity: Measurement[] | null }) {
+  const name = readOnboardingName();
+  const latest = activity?.[0];
+  const wellbeing = getWellbeing();
+  const hasGoals = Boolean(wellbeing.goals?.length);
+  const hasReflections = Boolean(Object.keys(wellbeing.reflections ?? {}).length);
+  const hasJournal = Boolean(Object.keys(wellbeing.journal ?? {}).length);
+  const hasOtherActivity = hasGoals || wellbeing.challenge || hasReflections || hasJournal;
+
+  return (
+    <>
+      <h1 className="fitphone-heading">{name ? `Welkom, ${name}!` : "Welkom terug"}</h1>
+      {hasGoals && <section className="work-panel fitphone-card"><h2>Jouw doelen</h2><p>{wellbeing.goals?.join(", ")}</p></section>}
+      {wellbeing.challenge && <section className="work-panel fitphone-card"><h2>Jouw challenge</h2><p>{wellbeing.challenge.action}</p></section>}
+      {(hasOtherActivity || latest) && <a className="onboarding-action onboarding-primary fitphone-cta" href={JOURNAL_PATH}><Icon name="book" /> Vul je dagboek in</a>}
+      <section className="fitphone-card home-activity">
+        <span className="onboarding-step-icon">
+          <Icon name="chart" size={24} />
+        </span>
+        {latest ? (
+          <div>
+            <h2>Laatste meting</h2>
+            <time dateTime={latest.date}>
+              {new Intl.DateTimeFormat("nl-NL", { dateStyle: "long" }).format(new Date(`${latest.date}T12:00:00`))}
+            </time>
+            {latest.screenTimeMinutes !== null && (
+              <p>{formatDuration(latest.screenTimeMinutes)} schermtijd</p>
+            )}
+          </div>
+        ) : activity && !hasOtherActivity ? (
+          <div>
+            <h2>Nog geen activiteit</h2>
+            <p>Kies een stap om aan de slag te gaan.</p>
+          </div>
+        ) : !activity ? (
+          <h2>Je activiteit kon niet worden geladen</h2>
+        ) : <h2>{hasReflections ? "Reflectie opgeslagen" : hasJournal ? "Dagboek ingevuld" : "Je volgende stap"}</h2>}
+        <a className="onboarding-action onboarding-primary fitphone-cta" href={STEPS_PATH}>
+          Naar Stappen <Icon name="arrow-right" size={19} />
+        </a>
+      </section>
+      <a className="onboarding-video home-welcome-link" href={WELCOME_PATH}>
+        <span>Bekijk het welkomstscherm</span>
+      </a>
+    </>
+  );
+}
+
+function Steps({ showIntro }: { showIntro: boolean }) {
+  return (
+    <>
+      {/* <h1 className="fitphone-heading">Stappen</h1> TODO: uncertain whether needed */}
+      {showIntro && (
+        <section className="fitphone-card steps-intro">
+          <Icon name="play" size={26} />
+          <div>
+            <h2>Nieuw bij Fitphone?</h2>
+            <p>Begin met het ontdekken van je smartphonegebruik.</p>
+            <a className="onboarding-action onboarding-primary fitphone-cta" href={`${METHOD_PATH}${FROM_STEPS}`}>
+              Help mij op weg
+            </a>
+          </div>
+        </section>
+      )}
+      <ol className="fitphone-step-list">
+        {FITPHONE_STEPS.map(({ href, title, icon, description }) => (
+          <li key={href}>
+            <a className="fitphone-card fitphone-step" href={`${href}${FROM_STEPS}`}>
+              <span className="onboarding-step-icon"><Icon name={icon} /></span>
+              <div>
+                <strong>{title}</strong>
+                <p>{description}</p>
+              </div>
+              <Icon name="arrow" size={18} />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+export function AppTabs({ path }: { path: string }) {
+  const activity = path === HOME_PATH || path === STEPS_PATH ? readActivity() : null;
+  const wellbeing = getWellbeing();
+  const hasOtherActivity = wellbeing.goals?.length || wellbeing.challenge || Object.keys(wellbeing.journal ?? {}).length || Object.keys(wellbeing.reflections ?? {}).length;
+  const label = tabs.find((tab) => tab.href === path)?.label;
+
+  return (
+    <div className="onboarding fitphone-app">
+      <title>{`${label} · Fitphone`}</title>
+      <div className="onboarding-shell fitphone-shell">
+        <header className="fitphone-header">
+          <a className="onboarding-brand" href={HOME_PATH}>
+            <img src="/fitphone-logo.png" width="32" height="32" alt="" />
+            Fitphone
+          </a>
+          <a className="settings-link" href={SETTINGS_PATH} aria-label="Instellingen"><Icon name="settings" /></a>
+        </header>
+        <main className="fitphone-content">
+          {path === STEPS_PATH && <Steps showIntro={activity?.length === 0 && !hasOtherActivity} />}
+          {path === HOME_PATH && <Home activity={activity} />}
+          {path === JOURNAL_PATH && <JournalScreen />}
+          {path === KNOWLEDGE_PATH && <KnowledgeScreen />}
+        </main>
+        <nav className="fitphone-tabs" aria-label="Hoofdnavigatie">
+          {tabs.map(({ href, label, icon }) => (
+            <a key={href} href={href} aria-current={path === href ? "page" : undefined}>
+              <Icon name={icon} />
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </div>
+  );
+}

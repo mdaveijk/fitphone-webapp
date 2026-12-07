@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { readOnboardingName, saveOnboardingName } from "../lib/onboarding-name";
+import { STEPS_PATH } from "../lib/navigation";
+import { completeOnboarding, readOnboardingName } from "../lib/onboarding-profile";
 import { Icon } from "./Icon";
 
 export function PersonalGreeting({ name, preview = false }: { name: string; preview?: boolean }) {
@@ -12,13 +13,13 @@ export function PersonalGreeting({ name, preview = false }: { name: string; prev
   );
 }
 
-export function NameEntry({ title, nextHref }: { title: string; nextHref: string }) {
+export function NameEntry({ title }: { title: string }) {
   const [name, setName] = useState(readOnboardingName);
 
   function continueOnboarding(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    saveOnboardingName(name.trim());
-    window.location.assign(nextHref);
+    completeOnboarding(name.trim());
+    window.location.assign(STEPS_PATH);
   }
 
   return (

@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
-import { Icon, type IconName } from "./Icon";
-
-export type FitphoneStep = {
-  href: string;
-  title: string;
-  icon: IconName;
-  description: string;
-};
+import type { FitphoneStep } from "../lib/fitphone-steps";
+import { Icon } from "./Icon";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 

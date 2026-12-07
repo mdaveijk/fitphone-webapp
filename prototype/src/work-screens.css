@@ -1,0 +1,256 @@
+.settings-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.work-heading {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.work-heading h1 {
+  text-align: left;
+}
+
+.work-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.work-back svg {
+  transform: rotate(180deg);
+}
+
+.work-back:hover,
+.settings-link:hover,
+.work-panel {
+  background: var(--onboarding-card);
+}
+
+.work-panel {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+
+.work-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.work-panel summary + p {
+  margin-top: 6px;
+}
+
+.work-form,
+.work-fieldset,
+.feature-list {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.work-fieldset {
+  margin: 0;
+}
+
+.work-fieldset legend {
+  width: 100%;
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+
+.work-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.work-field input,
+.work-field select {
+  margin-top: 0;
+}
+
+.work-field textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #dcded7;
+  border-radius: 10px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.work-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.entry-app {
+  gap: 8px;
+}
+
+.work-fieldset button span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.work-text-button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--onboarding-accent);
+  text-decoration: underline;
+}
+
+.work-errors,
+.work-feedback {
+  margin: 0;
+  color: var(--onboarding-accent);
+}
+
+.work-form button:disabled {
+  opacity: 0.58;
+}
+
+.period-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--onboarding-card);
+}
+
+.period-switch button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--onboarding-ink);
+  font-weight: 700;
+}
+
+.period-switch button[aria-pressed="true"] {
+  background: var(--onboarding-orange);
+  color: white;
+}
+
+.data-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.data-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--onboarding-line);
+  font-size: 13px;
+}
+
+.data-list li:last-child {
+  border-bottom: 0;
+}
+
+.week-list li {
+  display: grid;
+  grid-template-columns: 42px minmax(10px, 1fr) max-content;
+  min-height: 29px;
+}
+
+.week-list strong {
+  min-width: 86px;
+  text-align: right;
+}
+
+.chart-track,
+.chart-track span {
+  display: block;
+  height: 8px;
+  border-radius: 8px;
+}
+
+.chart-track {
+  background: #efdcca;
+}
+
+.chart-track span {
+  background: var(--onboarding-orange);
+}
+
+.feature-list .fitphone-step > svg:first-child {
+  color: var(--onboarding-accent);
+}
+
+.rating-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.rating-grid label {
+  position: relative;
+  cursor: pointer;
+}
+
+.rating-grid input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rating-grid span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--onboarding-line);
+  border-radius: 9px;
+  background: var(--onboarding-card);
+  font-weight: 800;
+}
+
+.rating-mood span {
+  font-size: 22px;
+}
+
+.rating-grid input:checked + span {
+  border-color: var(--onboarding-orange);
+  background: #fbe0c8;
+  color: var(--onboarding-accent);
+}
+
+.rating-grid input:focus-visible + span {
+  outline: 2px solid var(--onboarding-accent);
+}
+
+@media (max-width: 539px) {
+  .onboarding-work {
+    align-items: start;
+  }
+}

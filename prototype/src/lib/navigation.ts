@@ -1,0 +1,12 @@
+export const HOME_PATH = "/home";
+export const STEPS_PATH = "/stappen";
+export const JOURNAL_PATH = "/dagboek";
+export const KNOWLEDGE_PATH = "/kennis";
+export const SETTINGS_PATH = "/instellingen";
+export const CHECK_PATH = "/check";
+export const ENTRY_PATH = "/check/gegevens-invullen";
+export const CHALLENGE_DETAIL_PATH = "/challenge/24-uur";
+export const WELCOME_PATH = "/welkom";
+export const NAME_PATH = "/je-naam";
+export const METHOD_PATH = "/hoe-werkt-het";
+export const FROM_STEPS = "?van=stappen";
