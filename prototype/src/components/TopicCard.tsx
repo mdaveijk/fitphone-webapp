@@ -1,18 +1,19 @@
-import type { MouseEventHandler } from "react";
-import { Icon, type IconName } from "./Icon";
+import { Check, ChevronRight, type LucideIcon } from "lucide-react";
+import { Link, type To } from "react-router";
+import { Icon } from "./Icon";
 
 export type TopicTheme = "peach" | "lavender" | "sage" | "rose" | "blue" | "sand";
 
 type TopicCardProps = {
   title: string;
   description?: string;
-  icon: IconName;
+  icon: LucideIcon;
   theme: TopicTheme;
   decoration?: "orbit" | "waves" | "none";
   disabled?: boolean;
 } & (
   | { variant: "selectable"; selected: boolean; onSelect: (selected: boolean) => void }
-  | { variant: "navigation"; href: string; onClick?: MouseEventHandler<HTMLAnchorElement> }
+  | { variant: "navigation"; to: To; state?: unknown }
 );
 
 export function TopicCard(props: TopicCardProps) {
@@ -21,13 +22,13 @@ export function TopicCard(props: TopicCardProps) {
   const artwork = (
     <>
       <span className="topic-decoration" data-decoration={decoration} aria-hidden="true" />
-      <span className="topic-symbol"><Icon name={icon} size={26} /></span>
+      <span className="topic-symbol"><Icon glyph={icon} size="category" /></span>
       <span className="topic-copy">
         <strong>{title}</strong>
         {description && <span className="topic-description">{description}</span>}
       </span>
       <span className="topic-indicator" aria-hidden="true">
-        <Icon name={selectable ? "check" : "arrow"} size={15} />
+        <Icon glyph={selectable ? Check : ChevronRight} />
       </span>
     </>
   );
@@ -41,17 +42,17 @@ export function TopicCard(props: TopicCardProps) {
     );
   }
 
+  if (disabled) {
+    return (
+      <span className="topic-card" data-topic-theme={theme} data-variant={props.variant} role="link" aria-disabled="true">
+        {artwork}
+      </span>
+    );
+  }
+
   return (
-    <a
-      className="topic-card"
-      data-topic-theme={theme}
-      data-variant={props.variant}
-      href={disabled ? undefined : props.href}
-      role={disabled ? "link" : undefined}
-      aria-disabled={disabled || undefined}
-      onClick={disabled ? undefined : props.onClick}
-    >
+    <Link className="topic-card" data-topic-theme={theme} data-variant={props.variant} to={props.to} state={props.state}>
       {artwork}
-    </a>
+    </Link>
   );
 }

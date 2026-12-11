@@ -2,6 +2,7 @@
 
 :root {
   font-family: "DM Sans", sans-serif;
+  color-scheme: light;
   color: #252624;
   background: #fbf8f5;
   font-synthesis: none;
@@ -89,6 +90,14 @@ a {
 button svg {
   flex-shrink: 0;
 }
+.with-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.with-inline-icon > .lucide {
+  flex: none;
+}
 ul,
 ol {
   padding-left: 20px;
@@ -113,12 +122,12 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select {
   width: 100%;
   min-width: 0;
-  border: 1px solid #dcded7;
+  border: 1px solid var(--onboarding-field-line, #dcded7);
   border-radius: 10px;
-  background: #fff;
+  background: var(--onboarding-field, #fff);
   min-height: 47px;
   padding: 10px 12px;
-  color: #252624;
+  color: var(--onboarding-field-ink, #252624);
 }
 input::placeholder {
   color: #92958d;

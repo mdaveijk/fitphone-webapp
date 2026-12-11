@@ -1,3 +1,4 @@
+import { ArrowRight, ChartNoAxesColumn, Plus, ShieldCheck } from "lucide-react";
 import type { Measurement } from "../lib/types";
 import { Icon } from "./Icon";
 
@@ -26,7 +27,7 @@ export function Overview({
           <h1>Jouw metingen</h1>
         </div>
         <button className="button secondary" onClick={onNew}>
-          <Icon name="plus" size={18} /> Nieuwe meting
+          <Icon glyph={Plus} size="button" /> Nieuwe meting
         </button>
       </div>
       <p className="muted">
@@ -36,12 +37,12 @@ export function Overview({
       {!measurements.length && (
         <div className="empty-state">
           <span className="feature-icon">
-            <Icon name="chart" size={32} />
+            <Icon glyph={ChartNoAxesColumn} size="category" />
           </span>
           <h2>Begin met je eerste dag</h2>
           <p>Upload een screenshot of vul je gegevens handmatig in.</p>
           <button className="button primary" onClick={onNew}>
-            Meting toevoegen <Icon name="arrow" size={18} />
+            Meting toevoegen <Icon glyph={ArrowRight} size="button" />
           </button>
         </div>
       )}
@@ -87,7 +88,7 @@ export function Overview({
         ))}
       </div>
       <p className="storage-note">
-        <Icon name="shield" size={17} /> Prototype: metingen worden alleen in
+        <Icon glyph={ShieldCheck} /> Prototype: metingen worden alleen in
         deze browser bewaard. Wissen van browsergegevens verwijdert ook je
         metingen.
       </p>

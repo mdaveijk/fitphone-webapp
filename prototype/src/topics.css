@@ -5,6 +5,25 @@
 [data-topic-theme="blue"] { --topic-bg: #dfe9f4; --topic-accent: #456a8c; }
 [data-topic-theme="sand"] { --topic-bg: #f9eacb; --topic-accent: #856321; }
 
+[data-topic-theme] {
+  --topic-ink: #2c262a;
+  --topic-icon-bg: #ffffff65;
+  --topic-indicator-bg: #ffffff45;
+}
+
+:root[data-color-scheme="dark"] [data-topic-theme="peach"] { --topic-bg: #482e22; --topic-accent: #ffc09a; }
+:root[data-color-scheme="dark"] [data-topic-theme="lavender"] { --topic-bg: #362d46; --topic-accent: #d7bdf5; }
+:root[data-color-scheme="dark"] [data-topic-theme="sage"] { --topic-bg: #27392e; --topic-accent: #acd9b3; }
+:root[data-color-scheme="dark"] [data-topic-theme="rose"] { --topic-bg: #422c2d; --topic-accent: #f7b7b4; }
+:root[data-color-scheme="dark"] [data-topic-theme="blue"] { --topic-bg: #273642; --topic-accent: #b4d7f6; }
+:root[data-color-scheme="dark"] [data-topic-theme="sand"] { --topic-bg: #403522; --topic-accent: #ebcf8f; }
+
+:root[data-color-scheme="dark"] [data-topic-theme] {
+  --topic-ink: var(--onboarding-ink);
+  --topic-icon-bg: #160f0c60;
+  --topic-indicator-bg: #160f0c45;
+}
+
 .topic-intro {
   display: grid;
   gap: 6px;
@@ -64,7 +83,7 @@
   border: 2px solid transparent;
   border-radius: 17px;
   background: var(--topic-bg);
-  color: #2c262a;
+  color: var(--topic-ink);
   text-decoration: none;
   cursor: pointer;
 }
@@ -136,7 +155,7 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: #ffffff65;
+  background: var(--topic-icon-bg);
   color: var(--topic-accent);
 }
 
@@ -163,7 +182,7 @@
 
 .topic-card[data-variant="selectable"] .topic-indicator {
   border: 1px solid var(--topic-accent);
-  background: #ffffff45;
+  background: var(--topic-indicator-bg);
 }
 
 .topic-card input:not(:checked) ~ .topic-indicator svg { visibility: hidden; }
@@ -219,7 +238,7 @@
   padding: 0;
   border: 0;
   border-radius: 12px;
-  background: #ffffff65;
+  background: color-mix(in srgb, var(--onboarding-field, white) 40%, transparent);
   color: var(--onboarding-ink);
 }
 
@@ -291,7 +310,6 @@ html:has(.topic-reader[open]) { overflow: hidden; }
 
 .topic-reader-close:hover { background: var(--onboarding-card); }
 .topic-reader-close span { display: grid; }
-.reader-back-icon svg { transform: rotate(180deg); }
 .topic-reader-close .reader-close-icon { display: none; }
 
 .topic-article {
@@ -308,7 +326,7 @@ html:has(.topic-reader[open]) { overflow: hidden; }
   padding: 20px;
   border-radius: 18px;
   background: var(--topic-bg);
-  color: #2c262a;
+  color: var(--topic-ink);
 }
 
 .topic-article-hero .topic-symbol { width: 52px; height: 52px; }

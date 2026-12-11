@@ -1,3 +1,4 @@
+import { ArrowRight, ChartNoAxesColumn, Check, ShieldCheck, Smartphone, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./components/Icon";
 import { Overview } from "./components/Overview";
@@ -74,7 +75,7 @@ function Preview({
           aria-label={`Verwijder ${file.name}`}
           onClick={onRemove}
         >
-          <Icon name="close" size={18} />
+          <Icon glyph={X} size="button" />
         </button>
       )}
     </li>
@@ -207,7 +208,7 @@ export default function App() {
         )}
         {success && (
           <div className="success-box" role="status">
-            <Icon name="check" /> Je meting is opgeslagen. Je screenshots zijn
+            <Icon glyph={Check} /> Je meting is opgeslagen. Je screenshots zijn
             uit de app verwijderd.
           </div>
         )}
@@ -249,7 +250,7 @@ export default function App() {
                       aria-current={i === current ? "step" : undefined}
                     >
                       <span>
-                        {i < current ? <Icon name="check" size={14} /> : i + 1}
+                        {i < current ? <Icon glyph={Check} /> : i + 1}
                       </span>
                       {step}
                     </li>
@@ -311,7 +312,7 @@ export default function App() {
                         <h2>Begin met een screenshot</h2>
                       </div>
                       <span className="feature-icon">
-                        <Icon name="phone" size={25} />
+                        <Icon glyph={Smartphone} size="category" />
                       </span>
                     </div>
                     <fieldset className="platform-field">
@@ -333,14 +334,14 @@ export default function App() {
                             <small>
                               {p === "ios" ? "Schermtijd" : "Digitaal welzijn"}
                             </small>
-                            {platform === p && <Icon name="check" size={18} />}
+                            {platform === p && <Icon glyph={Check} size="button" />}
                           </label>
                         ))}
                       </div>
                     </fieldset>
                     <label className={`upload-zone ${busy ? "disabled" : ""}`}>
                       <span className="upload-symbol">
-                        <Icon name="upload" size={27} />
+                        <Icon glyph={Upload} size="category" />
                       </span>
                       <strong>
                         {files.length
@@ -413,7 +414,7 @@ export default function App() {
                       onClick={recognize}
                     >
                       {busy ? "Bezig met herkennen…" : "Gegevens herkennen"}
-                      {!busy && <Icon name="arrow" size={18} />}
+                      {!busy && <Icon glyph={ArrowRight} size="button" />}
                     </button>
                     <div className="or-divider">
                       <span>of</span>
@@ -471,7 +472,7 @@ export default function App() {
                 </section>
                 <section className="privacy-note">
                   <span className="privacy-icon">
-                    <Icon name="shield" size={22} />
+                    <Icon glyph={ShieldCheck} size="button" />
                   </span>
                   <div>
                     <h3>Je screenshot blijft bij jou</h3>
@@ -505,7 +506,7 @@ export default function App() {
           aria-current={tab === "check" ? "page" : undefined}
           onClick={() => setTab("check")}
         >
-          <Icon name="phone" />
+          <Icon glyph={Smartphone} size="navigation" />
           <span>Check</span>
         </button>
         <button
@@ -514,7 +515,7 @@ export default function App() {
           aria-current={tab === "overview" ? "page" : undefined}
           onClick={() => setTab("overview")}
         >
-          <Icon name="chart" />
+          <Icon glyph={ChartNoAxesColumn} size="navigation" />
           <span>
             Metingen{" "}
             {measurements.length > 0 && (

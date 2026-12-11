@@ -1,4 +1,6 @@
+import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
+import { NavLink } from "react-router";
 import type { FitphoneStep } from "../lib/fitphone-steps";
 import { Icon } from "./Icon";
 
@@ -36,16 +38,16 @@ export function CircularNavigation({
         <ul className="orbit-rotator" id="fitphone-steps" role="list">
           {steps.map(({ href, title, icon }) => (
             <li className="orbit-node" key={href}>
-              <a
+              <NavLink
                 className="orbit-link"
-                href={href}
+                to={href}
                 onPointerDown={pause}
                 onFocus={pause}
                 onClick={pause}
               >
-                <Icon name={icon} size={26} />
+                <Icon glyph={icon} size="navigation" />
                 {title}
-              </a>
+              </NavLink>
             </li>
           ))}
         </ul>
@@ -56,7 +58,7 @@ export function CircularNavigation({
         aria-controls="fitphone-steps"
         onClick={() => setPaused((current) => !current)}
       >
-        <Icon name={paused ? "play" : "pause"} size={14} />
+        <Icon glyph={paused ? Play : Pause} size="button" />
         {paused ? "Hervat animatie" : "Pauzeer animatie"}
       </button>
     </div>

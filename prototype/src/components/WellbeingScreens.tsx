@@ -1,8 +1,39 @@
+import {
+  Annoyed,
+  Bell,
+  BookOpen,
+  BriefcaseBusiness,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  CircleHelp,
+  Dumbbell,
+  Flag,
+  Frown,
+  GraduationCap,
+  House,
+  Info,
+  Laugh,
+  Meh,
+  Moon,
+  Palette,
+  Pencil,
+  Plus,
+  Settings,
+  ShieldCheck,
+  Smile,
+  Smartphone,
+  Sprout,
+  Sunrise,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { CHALLENGE_DETAIL_PATH, METHOD_PATH, NAME_PATH } from "../lib/navigation";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { CHALLENGE_DETAIL_PATH, CHALLENGE_PATH, METHOD_PATH, NAME_PATH, getStepsSuffix } from "../lib/navigation";
 import { localDate } from "../lib/validation";
 import { challengeCategories, getWellbeing, goals, saveWellbeing, type JournalEntry, type Reflection } from "../lib/wellbeing";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import { TopicCard, type TopicTheme } from "./TopicCard";
 
 function useSaveFeedback() {
@@ -11,22 +42,39 @@ function useSaveFeedback() {
     try { action(); setMessage({ text, error: false }); }
     catch { setMessage({ text: "Opslaan is niet gelukt. Je invoer is behouden.", error: true }); }
   }
-  return { save, feedback: message && <p className="work-feedback" role={message.error ? "alert" : "status"}>{message.text}</p> };
+  return {
+    save,
+    feedback: message && (
+      <p className="work-feedback with-inline-icon" role={message.error ? "alert" : "status"}>
+        <Icon glyph={message.error ? CircleAlert : Check} />
+        <span>{message.text}</span>
+      </p>
+    ),
+  };
 }
 
-const goalThemes: Record<(typeof goals)[number], { theme: TopicTheme; icon: IconName }> = {
-  Studie: { theme: "peach", icon: "graduation" },
-  Werk: { theme: "blue", icon: "briefcase" },
-  Hobby: { theme: "sand", icon: "palette" },
-  Sport: { theme: "sage", icon: "dumbbell" },
-  Lezen: { theme: "peach", icon: "book" },
-  "Vrienden en familie": { theme: "rose", icon: "people" },
-  "Huishoudelijke taken": { theme: "blue", icon: "home" },
-  "Persoonlijke ontwikkeling": { theme: "sage", icon: "sprout" },
-  "Slaap of rust": { theme: "lavender", icon: "moon" },
-  Anders: { theme: "sand", icon: "flag" },
+const goalThemes: Record<(typeof goals)[number], { theme: TopicTheme; icon: LucideIcon }> = {
+  Studie: { theme: "peach", icon: GraduationCap },
+  Werk: { theme: "blue", icon: BriefcaseBusiness },
+  Hobby: { theme: "sand", icon: Palette },
+  Sport: { theme: "sage", icon: Dumbbell },
+  Lezen: { theme: "peach", icon: BookOpen },
+  "Vrienden en familie": { theme: "rose", icon: Users },
+  "Huishoudelijke taken": { theme: "blue", icon: House },
+  "Persoonlijke ontwikkeling": { theme: "sage", icon: Sprout },
+  "Slaap of rust": { theme: "lavender", icon: Moon },
+  Anders: { theme: "sand", icon: Flag },
 };
 const predefined = new Set<string>(goals);
+
+const challengeIcons: Record<(typeof challengeCategories)[number]["id"], LucideIcon> = {
+  notifications: Bell,
+  appAccess: Settings,
+  habit: Smartphone,
+  sleep: Moon,
+  morning: Sunrise,
+  together: Users,
+};
 
 export function ChooseScreen() {
   const [draft, setDraft] = useState(() => {
@@ -86,8 +134,8 @@ export function ChooseScreen() {
         ))}
         {draft.custom.map((goal) => (
           <div className="custom-goal" key={goal}>
-            <TopicCard title={goal} icon="flag" theme="sand" variant="selectable" selected={draft.selected.includes(goal)} onSelect={(selected) => selectGoal(goal, selected)} />
-            <button type="button" className="custom-goal-edit" aria-label={`${goal} aanpassen`} onClick={() => openEditor(goal)}><Icon name="edit" size={17} /></button>
+            <TopicCard title={goal} {...goalThemes.Anders} variant="selectable" selected={draft.selected.includes(goal)} onSelect={(selected) => selectGoal(goal, selected)} />
+            <button type="button" className="custom-goal-edit" aria-label={`${goal} aanpassen`} onClick={() => openEditor(goal)}><Icon glyph={Pencil} size="button" /></button>
           </div>
         ))}
       </fieldset>
@@ -97,14 +145,14 @@ export function ChooseScreen() {
             Naam van je doel
             <input autoFocus type="text" maxLength={90} value={editor.title} onChange={(event) => { setCustomError(""); setEditor({ ...editor, title: event.target.value }); }} aria-invalid={Boolean(customError)} aria-describedby={customError ? "custom-goal-error" : undefined} />
           </label>
-          {customError && <p id="custom-goal-error" className="work-errors" role="alert">{customError}</p>}
+          {customError && <p id="custom-goal-error" className="work-errors with-inline-icon" role="alert"><Icon glyph={CircleAlert} /><span>{customError}</span></p>}
           <div className="work-columns">
             <button type="button" className="onboarding-action onboarding-secondary" onClick={() => setEditor(undefined)}>Annuleren</button>
             <button type="submit" className="onboarding-action onboarding-primary">{editor.previous ? "Toepassen" : "Toevoegen"}</button>
           </div>
         </form>
       ) : (
-        <button type="button" className="onboarding-action onboarding-secondary custom-goal-add" onClick={() => openEditor()}><Icon name="plus" size={21} /> Eigen doel toevoegen</button>
+        <button type="button" className="onboarding-action onboarding-secondary custom-goal-add" onClick={() => openEditor()}><Icon glyph={Plus} size="button" /> Eigen doel toevoegen</button>
       )}
       <div className="choose-save">
         {feedback}
@@ -117,8 +165,10 @@ export function ChooseScreen() {
   );
 }
 
-export function ChallengeScreen({ suffix }: { suffix: string }) {
+export function ChallengeScreen() {
   const [active, setActive] = useState(() => getWellbeing().challenge);
+  const [search] = useSearchParams();
+  const suffix = getStepsSuffix(search);
   const { save, feedback } = useSaveFeedback();
   return (
     <>
@@ -138,20 +188,22 @@ export function ChallengeScreen({ suffix }: { suffix: string }) {
       </section>
       <section className="feature-list">
         <h2>Challenges per categorie</h2>
-        {challengeCategories.map(({ title }, index) => {
-          const params = new URLSearchParams(suffix.slice(1));
+        {challengeCategories.map(({ id, title }, index) => {
+          const params = new URLSearchParams(suffix);
           params.set("categorie", String(index));
-          return <a key={title} className="fitphone-card fitphone-step" href={`${CHALLENGE_DETAIL_PATH}?${params}`}>
-            <Icon name="flag" /><strong>{title}</strong><Icon name="arrow" size={17} />
-          </a>;
+          return <Link key={title} className="fitphone-card fitphone-step" to={`${CHALLENGE_DETAIL_PATH}?${params}`}>
+            <Icon glyph={challengeIcons[id]} size="category" /><strong>{title}</strong><Icon glyph={ChevronRight} />
+          </Link>;
         })}
       </section>
     </>
   );
 }
 
-export function ChallengeDetail({ suffix }: { suffix: string }) {
-  const index = Number(new URLSearchParams(window.location.search).get("categorie") ?? "NaN");
+export function ChallengeDetail() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const index = Number(params.get("categorie") ?? "NaN");
   const challenge = challengeCategories[index] ?? challengeCategories[2];
   const current = getWellbeing();
   const { save, feedback } = useSaveFeedback();
@@ -160,12 +212,12 @@ export function ChallengeDetail({ suffix }: { suffix: string }) {
     <>
       <p>Ga 24 uur aan de slag met een concrete uitdaging.</p>
       {Boolean(current.goals?.length) && <div className="work-panel fitphone-card"><h2>Jouw doelen</h2><p>{current.goals?.join(", ")}</p></div>}
-      <div className="work-panel fitphone-card"><h2>Challenge</h2><p>{challenge.action}</p><p>Duur: 24 uur</p></div>
+      <div className="work-panel fitphone-card"><h2 className="with-inline-icon"><Icon glyph={challengeIcons[challenge.id]} /> Challenge</h2><p>{challenge.action}</p><p>Duur: 24 uur</p></div>
       {current.challenge && <p>Een nieuwe challenge vervangt je huidige challenge.</p>}
       {feedback}
       <button type="button" className="onboarding-action onboarding-primary" onClick={() => save(() => {
         saveWellbeing(() => ({ challenge: { action: challenge.action, endsAt: Date.now() + 24 * 60 * 60 * 1000 } }));
-        window.location.assign(`/challenge${suffix}`);
+        navigate(`${CHALLENGE_PATH}${getStepsSuffix(params)}`);
       }, "Challenge gestart.")}>Start challenge</button>
     </>
   );
@@ -201,7 +253,7 @@ const questions = [
   { field: "screenUse", label: "Hoe gezond was je schermgebruik?" },
   { field: "goals", label: "Tevreden over je doelen?" },
 ] as const;
-const moods = ["😞", "🙁", "😐", "🙂", "😀"];
+const moods = [Frown, Annoyed, Meh, Smile, Laugh] as const;
 
 export function JournalScreen() {
   const today = localDate();
@@ -220,11 +272,11 @@ export function JournalScreen() {
         {questions.map(({ field, label }) => (
           <fieldset className="work-fieldset" key={field}>
             <legend>{label}</legend>
-            <div className={field === "mood" ? "rating-grid rating-mood" : "rating-grid"}>
+            <div className="rating-grid">
               {Array.from({ length: field === "mood" ? moods.length : 10 }, (_, index) => index + 1).map((value) => (
                 <label key={value}>
                   <input type="radio" name={field} value={value} checked={entry[field] === value} onChange={() => setEntry({ ...entry, [field]: value })} aria-label={`${value} van ${field === "mood" ? 5 : 10}`} />
-                  <span aria-hidden="true">{field === "mood" ? moods[value - 1] : value}</span>
+                  <span aria-hidden="true">{field === "mood" ? <Icon glyph={moods[value - 1]} size="button" /> : value}</span>
                 </label>
               ))}
             </div>
@@ -240,10 +292,10 @@ export function JournalScreen() {
 export function SettingsScreen() {
   return (
     <div className="feature-list">
-      <details className="work-panel fitphone-card"><summary>Privacy</summary><p>Je naam, metingen en andere Fitphone-gegevens worden lokaal in deze browser opgeslagen.</p></details>
-      <details className="work-panel fitphone-card"><summary>Hulp</summary><p>Bekijk de uitleg van de vier Fitphone-stappen.</p><a href={METHOD_PATH}>Hoe werkt het?</a></details>
-      <details className="work-panel fitphone-card"><summary>Over Fitphone</summary><p>Fitphone helpt je om bewuster met je smartphone om te gaan.</p></details>
-      <a className="onboarding-action onboarding-secondary" href={NAME_PATH}>Naam aanpassen</a>
+      <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={ShieldCheck} /> Privacy</span></summary><p>Je naam, metingen en andere Fitphone-gegevens worden lokaal in deze browser opgeslagen.</p></details>
+      <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={CircleHelp} /> Hulp</span></summary><p>Bekijk de uitleg van de vier Fitphone-stappen.</p><Link to={METHOD_PATH}>Hoe werkt het?</Link></details>
+      <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={Info} /> Over Fitphone</span></summary><p>Fitphone helpt je om bewuster met je smartphone om te gaan.</p></details>
+      <Link className="onboarding-action onboarding-secondary" to={NAME_PATH}>Naam aanpassen</Link>
     </div>
   );
 }
