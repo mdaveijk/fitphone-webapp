@@ -89,7 +89,7 @@ test("each orbit link and introductory action opens its destination", async ({ p
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Hervat animatie" })).toBeVisible();
 
-  const wheel = page.getByRole("navigation", { name: "De vier stappen van Fitphone" });
+  const wheel = page.getByRole("navigation", { name: "De stappen van Fitphone" });
   for (const step of ["Check", "Choose", "Challenge", "Change"]) {
     const link = wheel.getByRole("link", { name: step });
     await link.focus();
@@ -116,9 +116,12 @@ test("each orbit link and introductory action opens its destination", async ({ p
   await expect(page.getByRole("heading", { name: "Nieuw bij Fitphone?" })).toBeVisible();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Bekijk het welkomstscherm" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Instellingen" }).click();
+  await page.getByText("Hulp", { exact: true }).click();
   await page.getByRole("link", { name: "Bekijk het welkomstscherm" }).click();
   await expect(page).toHaveURL(/\/welkom$/);
-  await expect(page.getByRole("navigation", { name: "De vier stappen van Fitphone" }).getByRole("link")).toHaveCount(4);
+  await expect(page.getByRole("navigation", { name: "De stappen van Fitphone" }).getByRole("link")).toHaveCount(4);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Welkom terug" })).toBeVisible();
 });

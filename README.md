@@ -12,4 +12,4 @@ npm run dev
 
 In Windows PowerShell, use `npm.cmd ci` and `npm.cmd run dev` if execution policy blocks `npm.ps1`.
 
-Open the **Local** URL printed by Vite. It shows the welcome screen on a first visit and Home after onboarding. Use `/welkom` to revisit onboarding or `/stappen` to open the four Fitphone steps directly.
+Open the **Local** URL printed by Vite. It shows the welcome screen on a first visit and Home after onboarding. Use `/welkom` to revisit onboarding or `/stappen` to open the Fitphone steps directly.

@@ -1,14 +1,14 @@
-import { ArrowRight, BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Footprints, House, LibraryBig, Settings } from "lucide-react";
+import { BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Footprints, House, LibraryBig, Settings } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
 import { FITPHONE_STEPS } from "../lib/fitphone-steps";
-import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH, WELCOME_PATH } from "../lib/navigation";
+import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH } from "../lib/navigation";
 import { readOnboardingName } from "../lib/onboarding-profile";
 import { loadMeasurements } from "../lib/storage";
 import { getWellbeing } from "../lib/wellbeing";
+import { DayHabitsHomeCard } from "./DayHabitsHomeCard";
 import { Icon } from "./Icon";
 import { formatDuration } from "./Overview";
 import { KnowledgeScreen } from "./KnowledgeScreen";
-import { ThemeToggle } from "./ThemeToggle";
 import { JournalScreen } from "./WellbeingScreens";
 
 export const APP_TABS = [
@@ -32,45 +32,29 @@ function Home() {
   const latest = activity?.[0];
   const wellbeing = getWellbeing();
   const hasGoals = Boolean(wellbeing.goals?.length);
-  const hasReflections = Boolean(Object.keys(wellbeing.reflections ?? {}).length);
-  const hasJournal = Boolean(Object.keys(wellbeing.journal ?? {}).length);
-  const hasOtherActivity = hasGoals || wellbeing.challenge || hasReflections || hasJournal;
 
   return (
     <>
       <h1 className="fitphone-heading">{name ? `Welkom, ${name}!` : "Welkom terug"}</h1>
+      <DayHabitsHomeCard />
       {hasGoals && <section className="work-panel fitphone-card"><h2>Jouw doelen</h2><p>{wellbeing.goals?.join(", ")}</p></section>}
       {wellbeing.challenge && <section className="work-panel fitphone-card"><h2>Jouw challenge</h2><p>{wellbeing.challenge.action}</p></section>}
-      {(hasOtherActivity || latest) && <Link className="onboarding-action onboarding-primary fitphone-cta" to={JOURNAL_PATH}><Icon glyph={BookOpen} size="button" /> Vul je dagboek in</Link>}
-      <section className="fitphone-card home-activity">
-        <span className="onboarding-step-icon">
-          <Icon glyph={ChartNoAxesColumn} size="category" />
-        </span>
-        {latest ? (
-          <div>
-            <h2>Laatste meting</h2>
-            <time dateTime={latest.date}>
-              {new Intl.DateTimeFormat("nl-NL", { dateStyle: "long" }).format(new Date(`${latest.date}T12:00:00`))}
-            </time>
-            {latest.screenTimeMinutes !== null && (
-              <p>{formatDuration(latest.screenTimeMinutes)} schermtijd</p>
-            )}
-          </div>
-        ) : activity && !hasOtherActivity ? (
-          <div>
-            <h2>Nog geen activiteit</h2>
-            <p>Kies een stap om aan de slag te gaan.</p>
-          </div>
-        ) : !activity ? (
-          <h2>Je activiteit kon niet worden geladen</h2>
-        ) : <h2>{hasReflections ? "Reflectie opgeslagen" : hasJournal ? "Dagboek ingevuld" : "Je volgende stap"}</h2>}
-        <Link className="onboarding-action onboarding-primary fitphone-cta" to={STEPS_PATH}>
-          Naar Stappen <Icon glyph={ArrowRight} size="button" />
-        </Link>
-      </section>
-      <Link className="onboarding-video home-welcome-link" to={WELCOME_PATH}>
-        <span>Bekijk het welkomstscherm</span>
-      </Link>
+      {(latest || !activity) && (
+        <section className="fitphone-card home-activity">
+          <span className="onboarding-step-icon"><Icon glyph={ChartNoAxesColumn} size="category" /></span>
+          {latest ? (
+            <div>
+              <h2>Laatste meting</h2>
+              <time dateTime={latest.date}>
+                {new Intl.DateTimeFormat("nl-NL", { dateStyle: "long" }).format(new Date(`${latest.date}T12:00:00`))}
+              </time>
+              {latest.screenTimeMinutes !== null && (
+                <p>{formatDuration(latest.screenTimeMinutes)} schermtijd</p>
+              )}
+            </div>
+          ) : <h2>Je metingen konden niet worden geladen</h2>}
+        </section>
+      )}
     </>
   );
 }
@@ -78,7 +62,8 @@ function Home() {
 function Steps() {
   const activity = readActivity();
   const wellbeing = getWellbeing();
-  const hasOtherActivity = wellbeing.goals?.length || wellbeing.challenge || Object.keys(wellbeing.journal ?? {}).length || Object.keys(wellbeing.reflections ?? {}).length;
+  const hasOtherActivity = wellbeing.goals?.length || wellbeing.challenge || wellbeing.dayHabits?.assessment
+    || Object.keys(wellbeing.journal ?? {}).length || Object.keys(wellbeing.reflections ?? {}).length;
   const showIntro = activity?.length === 0 && !hasOtherActivity;
 
   return (
@@ -124,7 +109,6 @@ export function AppTabs() {
             Fitphone
           </Link>
           <Link className="settings-link" to={SETTINGS_PATH} aria-label="Instellingen"><Icon glyph={Settings} size="navigation" /></Link>
-          <ThemeToggle />
         </header>
         <main className="fitphone-content">
           <Outlet />

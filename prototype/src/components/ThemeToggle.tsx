@@ -1,10 +1,11 @@
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 
 type Theme = "light" | "dark";
 const THEME_KEY = "fitphone.theme";
 const SYSTEM_DARK = "(prefers-color-scheme: dark)";
+const ThemeContext = createContext<{ isDark: boolean; toggleTheme: () => void } | null>(null);
 
 function readTheme(): Theme | null {
   try {
@@ -16,7 +17,7 @@ function readTheme(): Theme | null {
   return null;
 }
 
-export function ThemeToggle() {
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreference] = useState(readTheme);
   const [systemDark, setSystemDark] = useState(() => window.matchMedia(SYSTEM_DARK).matches);
   const isDark = preference ? preference === "dark" : systemDark;
@@ -36,16 +37,31 @@ export function ThemeToggle() {
     return () => media.removeEventListener("change", syncSystemTheme);
   }, [preference]);
 
+  useEffect(() => {
+    function syncPreference(event: StorageEvent) {
+      if (event.key === THEME_KEY || event.key === null) setPreference(readTheme());
+    }
+    window.addEventListener("storage", syncPreference);
+    return () => window.removeEventListener("storage", syncPreference);
+  }, []);
+
   function toggleTheme() {
     const next = isDark ? "light" : "dark";
     setPreference(next);
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
-      // The selected theme still applies on the current page.
+      // The selected theme still applies in this session.
     }
   }
 
+  return <ThemeContext.Provider value={{ isDark, toggleTheme }}>{children}</ThemeContext.Provider>;
+}
+
+export function ThemeToggle() {
+  const theme = useContext(ThemeContext);
+  if (!theme) throw new Error("ThemeToggle requires ThemeProvider.");
+  const { isDark, toggleTheme } = theme;
   return (
     <button
       type="button"

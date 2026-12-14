@@ -1,6 +1,6 @@
 # Fitphone prototype
 
-A mobile-first React, TypeScript and Vite application with circular onboarding, Home, and a Stappen tab that links to the four Fitphone steps.
+A mobile-first React, TypeScript and Vite application with circular onboarding, a Home clock, and a Stappen tab that links to Check, Choose, Challenge and Change.
 
 ## Run
 
@@ -19,7 +19,7 @@ Open http://localhost:5173 to start. After onboarding, this address opens Home. 
 - In [`onboarding.css`](src/onboarding.css), edit `--orbit-duration` and `--orbit-direction` for speed and direction, `--orbit-radius`, `--orbit-circle-size` and `--orbit-centre-size` for geometry, and the colour variables in `.onboarding` and `.circular-navigation` for the palette. Keep the sum of the radius and half the step diameter below 50% to fit inside the orbit container. Keep the radius greater than half the combined centre and step diameters to avoid overlap.
 - The introductory video link uses `INTRO_VIDEO_URL` in [`Onboarding.tsx`](src/components/Onboarding.tsx).
 - **Aan de slag!** opens the optional name step. **Verder** continues to Stappen and remembers the name in this browser for the Home greeting. Continuing with an empty field clears a previously saved name.
-- Home and Stappen use measurements, goals, challenges, journal entries and reflections saved in this browser for their activity states. Stappen shows **Nieuw bij Fitphone?** when there is no saved activity.
+- The **Jouw 24 uur** clock on Home lets users select any moment to edit its answer or challenge. Those edits are saved in the browser. Stappen shows **Nieuw bij Fitphone?** when there is no saved activity.
 - **Check → Gegevens invullen** saves manual screen time, counts and optional app usage against the entered date and device. Check shows the saved day and a seven-day view of screen time. Choose, the 24-hour challenge, Change and Dagboek also save locally. Kennis offers short tips by topic.
 
 ## Choose and Kennis
@@ -56,7 +56,7 @@ npm run test:e2e
 <details>
 <summary>Earlier Check screenshot recognition prototype</summary>
 
-The notes below describe the earlier standalone prototype. Its source and unit tests remain in the repository. The active onboarding routes show the four Fitphone steps, and the Playwright configuration excludes the older prototype's browser specs.
+The notes below describe the earlier standalone prototype. Its source and unit tests remain in the repository. The Playwright configuration excludes the older prototype's browser specs.
 
 ## Demonstrate
 
