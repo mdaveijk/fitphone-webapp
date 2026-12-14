@@ -16,9 +16,9 @@ export function Onboarding({ variant }: { variant?: "name" | "work" }) {
   const brandTo = fromSteps || isSettings || params.get("van") === "home" ? HOME_PATH : WELCOME_PATH;
 
   return (
-    <div className={variant ? `onboarding onboarding-${variant}` : "onboarding"}>
-      <div className="onboarding-shell">
-        <header className="fitphone-topbar onboarding-header">
+    <div className={`onboarding${variant === "work" ? " fitphone-viewport" : variant === "name" ? " onboarding-name" : ""}`}>
+      <div className={variant === "work" ? "onboarding-shell fitphone-shell" : "onboarding-shell"}>
+        <header className={`fitphone-topbar onboarding-header${variant === "work" ? " fitphone-header" : ""}`}>
           {variant === "name" && (
             <Link className="name-entry-back" to={WELCOME_PATH} aria-label="Terug naar welkom">
               <Icon glyph={ChevronLeft} size="button" />
@@ -82,7 +82,7 @@ export function WorkPage({
   const destination = back ?? defaultBack;
 
   return (
-    <main className="onboarding-main onboarding-detail">
+    <main className="onboarding-main onboarding-detail fitphone-scroll">
       <title>{`${title} · Fitphone`}</title>
       <div className="work-heading" data-section={section?.label} data-questionnaire={questionnaire || undefined}>
         {"onClick" in destination ? (

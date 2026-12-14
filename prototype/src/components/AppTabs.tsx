@@ -101,7 +101,7 @@ function Steps() {
 
 export function AppTabs() {
   return (
-    <div className="onboarding fitphone-app">
+    <div className="onboarding fitphone-viewport">
       <div className="onboarding-shell fitphone-shell">
         <header className="fitphone-topbar fitphone-header">
           <Link className="onboarding-brand" to={HOME_PATH}>
@@ -110,7 +110,7 @@ export function AppTabs() {
           </Link>
           <Link className="settings-link" to={SETTINGS_PATH} aria-label="Instellingen"><Icon glyph={Settings} size="navigation" /></Link>
         </header>
-        <main className="fitphone-content">
+        <main className="fitphone-content fitphone-scroll">
           <Outlet />
         </main>
         <nav className="fitphone-tabs" aria-label="Hoofdnavigatie">

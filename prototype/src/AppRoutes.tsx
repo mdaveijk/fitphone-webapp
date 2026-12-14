@@ -52,8 +52,9 @@ export function AppRoutes() {
   const previousPath = useRef(pathname);
 
   useLayoutEffect(() => {
-    if (previousPath.current !== pathname && navigationType !== "POP") {
-      window.scrollTo(0, 0);
+    if (previousPath.current !== pathname) {
+      document.querySelector(".fitphone-scroll")?.scrollTo(0, 0);
+      if (navigationType !== "POP") window.scrollTo(0, 0);
     }
     previousPath.current = pathname;
   }, [pathname, navigationType]);

@@ -46,7 +46,8 @@ test("Kennis opens a full-screen mobile reader and restores focus and scroll", a
   const opener = grid.getByRole("link", { name: "Hoe technologie je aandacht vasthoudt" });
   await opener.scrollIntoViewIfNeeded();
   await opener.evaluate((link) => link.focus({ preventScroll: true }));
-  const startingScroll = await page.evaluate(() => window.scrollY);
+  const content = page.getByRole("main");
+  const startingScroll = await content.evaluate((element) => element.scrollTop);
   expect(startingScroll).toBeGreaterThan(0);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/onderwerp=technologie-en-aandacht$/);
@@ -60,7 +61,7 @@ test("Kennis opens a full-screen mobile reader and restores focus and scroll", a
   await reader.getByRole("button", { name: "Terug naar Kennis" }).click();
   await expect(page).toHaveURL(/\/kennis$/);
   await expect(opener).toBeFocused();
-  await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), startingScroll)).toBeLessThanOrEqual(1);
+  await expect.poll(() => content.evaluate((element, y) => Math.abs(element.scrollTop - y), startingScroll)).toBeLessThanOrEqual(1);
 });
 
 test("the desktop reader is modal and supports Escape, browser Back and direct links", async ({ page }, testInfo) => {

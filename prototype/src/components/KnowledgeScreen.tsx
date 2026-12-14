@@ -80,9 +80,10 @@ function TopicReader({ topic, onClose }: { topic?: KnowledgeTopic; onClose: () =
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const scrollArea = dialog.closest(".fitphone-scroll");
     if (topic) {
       if (!dialog.open) {
-        returnTo.current = { y: window.scrollY, topicId: topic.id };
+        returnTo.current = { y: scrollArea?.scrollTop ?? 0, topicId: topic.id };
         dialog.showModal();
       }
       dialog.scrollTop = 0;
@@ -91,7 +92,7 @@ function TopicReader({ topic, onClose }: { topic?: KnowledgeTopic; onClose: () =
       dialog.close();
       const previous = returnTo.current;
       if (previous) {
-        window.scrollTo(0, previous.y);
+        scrollArea?.scrollTo(0, previous.y);
         const card = document.getElementById(`topic-card-${previous.topicId}`)?.querySelector("a");
         (card ?? document.getElementById("knowledge-heading"))?.focus({ preventScroll: true });
       }

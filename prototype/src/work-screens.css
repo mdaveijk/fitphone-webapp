@@ -237,9 +237,3 @@
 .rating-grid input:focus-visible + span {
   outline: 2px solid var(--onboarding-accent);
 }
-
-@media (max-width: 539px) {
-  .onboarding-work {
-    align-items: start;
-  }
-}

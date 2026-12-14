@@ -77,13 +77,44 @@ test("the theme toggle stays at the right edge on a scrolling screen", async ({ 
   const headerBounds = await header.boundingBox();
   const brandBounds = await brand.boundingBox();
   const toggleBounds = await toggle.boundingBox();
-  expect(brandBounds!.x).toBeCloseTo(headerBounds!.x);
-  expect(toggleBounds!.x + toggleBounds!.width).toBeCloseTo(headerBounds!.x + headerBounds!.width);
+  const padding = await header.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { left: parseFloat(style.paddingLeft), right: parseFloat(style.paddingRight) };
+  });
+  expect(brandBounds!.x).toBeCloseTo(headerBounds!.x + padding.left);
+  expect(toggleBounds!.x + toggleBounds!.width).toBeCloseTo(headerBounds!.x + headerBounds!.width - padding.right);
 
-  await page.evaluate(() => window.scrollTo(0, 250));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  const content = page.getByRole("main");
+  await content.evaluate((element) => element.scrollTo(0, 250));
+  await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBeGreaterThan(200);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(toggle).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("the app frame keeps the same bounds across tabs and Check", async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 480 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/home");
+    const shell = page.locator(".fitphone-shell");
+    const bounds = await shell.boundingBox();
+    const nav = page.getByRole("navigation", { name: "Hoofdnavigatie" });
+    for (const tab of ["Dagboek", "Kennis", "Stappen"]) {
+      await nav.getByRole("link", { name: tab }).click();
+      await expect(nav.getByRole("link", { name: tab })).toHaveAttribute("aria-current", "page");
+      expect(await shell.boundingBox()).toEqual(bounds);
+      await expect(nav).toBeInViewport({ ratio: 1 });
+    }
+    await page.getByRole("link", { name: /^Check / }).click();
+    await page.getByRole("link", { name: "Gegevens invullen" }).click();
+    await expect(page.getByRole("heading", { name: "Jouw schermgebruik" })).toBeVisible();
+    expect(await shell.boundingBox()).toEqual(bounds);
+    const content = page.getByRole("main");
+    await content.getByRole("button", { name: "Verder naar gewoontes" }).scrollIntoViewIfNeeded();
+    expect(await content.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("Home leads with the clock and the Stappen tab still offers its guide", async ({ page }, testInfo) => {
