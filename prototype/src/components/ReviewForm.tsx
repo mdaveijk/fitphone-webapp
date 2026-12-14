@@ -1,3 +1,4 @@
+import { Check, Clock, LayoutGrid, Plus, Smartphone, X } from "lucide-react";
 import { useState } from "react";
 import type {
   Measurement,
@@ -157,7 +158,7 @@ export function ReviewForm({
       </label>
       <fieldset>
         <legend>
-          <Icon name="clock" size={18} /> Totale schermtijd
+          <Icon glyph={Clock} /> Totale schermtijd
         </legend>
         <div className="duration-fields">
           <label>
@@ -188,7 +189,7 @@ export function ReviewForm({
       </fieldset>
       <fieldset>
         <legend>
-          <Icon name="phone" size={18} /> Hoe vaak pak je je telefoon?
+          <Icon glyph={Smartphone} /> Hoe vaak pak je je telefoon?
         </legend>
         <p className="field-help">
           Oppakken, ontgrendelen en activeren zijn verschillende tellingen. Kies
@@ -228,7 +229,7 @@ export function ReviewForm({
       </fieldset>
       <fieldset>
         <legend>
-          <Icon name="chart" size={18} /> Meestgebruikte apps
+          <Icon glyph={LayoutGrid} /> Meestgebruikte apps
         </legend>
         <p className="field-help">
           Voeg alleen apps toe die bij deze dag horen. Ontbreekt een duur? Vul
@@ -298,7 +299,7 @@ export function ReviewForm({
                   update({ apps: draft.apps.filter((_, i) => i !== index) })
                 }
               >
-                <Icon name="close" size={18} />
+                <Icon glyph={X} size="button" />
               </button>
             </div>
           ))}
@@ -313,7 +314,7 @@ export function ReviewForm({
             })
           }
         >
-          <Icon name="plus" size={18} /> App toevoegen
+          <Icon glyph={Plus} size="button" /> App toevoegen
         </button>
       </fieldset>
       {replacing(draft.date) && (
@@ -348,7 +349,7 @@ export function ReviewForm({
         </label>
       </div>
       <button className="button primary wide" type="submit">
-        <Icon name="check" size={19} /> Meting opslaan
+        <Icon glyph={Check} size="button" /> Meting opslaan
       </button>
       <button className="button quiet wide" type="button" onClick={onRetry}>
         {source === "screenshot"

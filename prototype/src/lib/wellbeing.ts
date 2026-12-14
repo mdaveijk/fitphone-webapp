@@ -1,12 +1,12 @@
 export const goals = ["Studie", "Werk", "Hobby", "Sport", "Lezen", "Vrienden en familie", "Huishoudelijke taken", "Persoonlijke ontwikkeling", "Slaap of rust", "Anders"] as const;
 
 export const challengeCategories = [
-  { title: "Meldingen en onderbrekingen", action: "Zet niet-essentiële meldingen uit" },
-  { title: "Toegang tot apps beperken", action: "Verplaats je meest afleidende app van je beginscherm" },
-  { title: "Doorbreek de gewoonte", action: "Leg je telefoon uit het zicht" },
-  { title: "Slaaproutine verbeteren", action: "Laad je telefoon buiten je slaapkamer op" },
-  { title: "Ochtendroutine verbeteren", action: "Begin je ochtend zonder je telefoon" },
-  { title: "Challenge met elkaar", action: "Spreek met iemand een telefoonvrij moment af" },
+  { id: "notifications", title: "Meldingen en onderbrekingen", action: "Zet niet-essentiële meldingen uit" },
+  { id: "appAccess", title: "Toegang tot apps beperken", action: "Verplaats je meest afleidende app van je beginscherm" },
+  { id: "habit", title: "Doorbreek de gewoonte", action: "Leg je telefoon uit het zicht" },
+  { id: "sleep", title: "Slaaproutine verbeteren", action: "Laad je telefoon buiten je slaapkamer op" },
+  { id: "morning", title: "Ochtendroutine verbeteren", action: "Begin je ochtend zonder je telefoon" },
+  { id: "together", title: "Challenge met elkaar", action: "Spreek met iemand een telefoonvrij moment af" },
 ] as const;
 
 export type JournalEntry = { challenges?: number; mood?: number; screenUse?: number; goals?: number };

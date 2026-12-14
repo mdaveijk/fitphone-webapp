@@ -1,14 +1,46 @@
 import { expect, test } from "@playwright/test";
 
+test("hovering a step pauses both orbit animations until the pointer leaves", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/welkom", { waitUntil: "domcontentloaded" });
+  const wheel = page.locator(".orbit-rotator");
+  const check = wheel.getByRole("link", { name: "Check", exact: true });
+  const heading = page.getByRole("heading", { name: "Welkom bij Fitphone!" });
+  const pause = page.getByRole("button", { name: "Pauzeer animatie" });
+  const time = () => wheel.evaluate((element) => Number(element.getAnimations()[0].currentTime));
+
+  await expect(wheel).toHaveCSS("animation-play-state", "running");
+  const bounds = (await check.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await expect(wheel).toHaveCSS("animation-play-state", "paused");
+  await expect(check).toHaveCSS("animation-play-state", "paused");
+  await expect(pause).toBeVisible();
+  const pausedTime = await time();
+  expect(await time()).toBe(pausedTime);
+
+  await heading.hover();
+  await expect(wheel).toHaveCSS("animation-play-state", "running");
+  await expect.poll(time).toBeGreaterThan(pausedTime + 50);
+
+  await pause.click();
+  await check.hover();
+  await heading.hover();
+  await expect(wheel).toHaveCSS("animation-play-state", "paused");
+});
+
 test("the steps orbit clockwise and pause and resume in place", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const wheel = page.locator(".orbit-rotator");
   const check = page.getByRole("link", { name: "Check", exact: true });
   const pause = page.getByRole("button", { name: "Pauzeer animatie" });
   const resume = page.getByRole("button", { name: "Hervat animatie" });
 
-  const firstPosition = (await check.boundingBox())!;
-  await expect.poll(async () => (await check.boundingBox())!.x).toBeGreaterThan(firstPosition.x + 5);
+  const startingX = await check.evaluate((link) => {
+    const orbit = link.closest(".orbit-rotator")!;
+    for (const animation of orbit.getAnimations({ subtree: true })) animation.currentTime = 0;
+    return link.getBoundingClientRect().x;
+  });
+  await expect.poll(async () => (await check.boundingBox())!.x).toBeGreaterThan(startingX + 5);
   await pause.click();
   await expect(resume).toBeVisible();
   await wheel.evaluate(async (element) => {

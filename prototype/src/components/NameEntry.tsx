@@ -1,7 +1,11 @@
+import { ArrowRight, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { STEPS_PATH } from "../lib/navigation";
 import { completeOnboarding, readOnboardingName } from "../lib/onboarding-profile";
 import { Icon } from "./Icon";
+
+const TITLE = "Wat is je naam?";
 
 export function PersonalGreeting({ name, preview = false }: { name: string; preview?: boolean }) {
   return (
@@ -13,22 +17,24 @@ export function PersonalGreeting({ name, preview = false }: { name: string; prev
   );
 }
 
-export function NameEntry({ title }: { title: string }) {
+export function NameEntry() {
   const [name, setName] = useState(readOnboardingName);
+  const navigate = useNavigate();
 
   function continueOnboarding(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     completeOnboarding(name.trim());
-    window.location.assign(STEPS_PATH);
+    navigate(STEPS_PATH);
   }
 
   return (
     <main className="onboarding-main name-entry">
+      <title>{`${TITLE} · Fitphone`}</title>
       <div className="name-entry-intro">
         <span className="onboarding-step-icon">
-          <Icon name="person" size={42} />
+          <Icon glyph={UserRound} size="featured" />
         </span>
-        <h1 className="onboarding-title">{title}</h1>
+        <h1 className="onboarding-title">{TITLE}</h1>
         <p>We gebruiken je naam om Fitphone persoonlijker te maken.</p>
       </div>
       <form className="name-entry-form" onSubmit={continueOnboarding}>
@@ -44,7 +50,7 @@ export function NameEntry({ title }: { title: string }) {
         </div>
         <PersonalGreeting name={name.trim()} preview />
         <button className="onboarding-action onboarding-primary name-entry-submit" type="submit">
-          Verder <Icon name="arrow-right" size={21} />
+          Verder <Icon glyph={ArrowRight} size="button" />
         </button>
       </form>
     </main>

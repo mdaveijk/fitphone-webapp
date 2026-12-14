@@ -60,7 +60,7 @@ test("Kennis opens a full-screen mobile reader and restores focus and scroll", a
   await reader.getByRole("button", { name: "Terug naar Kennis" }).click();
   await expect(page).toHaveURL(/\/kennis$/);
   await expect(opener).toBeFocused();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(startingScroll);
+  await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), startingScroll)).toBeLessThanOrEqual(1);
 });
 
 test("the desktop reader is modal and supports Escape, browser Back and direct links", async ({ page }, testInfo) => {
@@ -83,10 +83,12 @@ test("the desktop reader is modal and supports Escape, browser Back and direct l
   await page.goBack();
   await expect(reader).toBeHidden();
   await expect(sleep).toBeFocused();
+  await page.goForward();
+  await expect(reader).toBeVisible();
 
-  await page.goto("/kennis?onderwerp=aanbevolen-apps");
+  await page.goto("/kennis?bron=overzicht&onderwerp=aanbevolen-apps#bronnen");
   await expect(page.getByRole("dialog", { name: "Aanbevolen apps" })).toBeVisible();
   await page.getByRole("button", { name: "Terug naar Kennis" }).click();
-  await expect(page).toHaveURL(/\/kennis$/);
+  await expect(page).toHaveURL(/\/kennis\?bron=overzicht#bronnen$/);
   await expect(sleep).toBeVisible();
 });

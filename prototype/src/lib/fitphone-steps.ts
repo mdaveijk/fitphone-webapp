@@ -1,35 +1,36 @@
-import type { IconName } from "../components/Icon";
+import { ChartNoAxesColumn, Sprout, Target, Zap, type LucideIcon } from "lucide-react";
+import { CHALLENGE_PATH, CHANGE_PATH, CHECK_PATH, CHOOSE_PATH } from "./navigation";
 
 export type FitphoneStep = {
   href: string;
   title: string;
-  icon: IconName;
+  icon: LucideIcon;
   description: string;
 };
 
 export const FITPHONE_STEPS = [
   {
-    href: "/check",
+    href: CHECK_PATH,
     title: "Check",
-    icon: "chart",
+    icon: ChartNoAxesColumn,
     description: "Krijg inzicht in je smartphonegebruik.",
   },
   {
-    href: "/choose",
+    href: CHOOSE_PATH,
     title: "Choose",
-    icon: "target",
+    icon: Target,
     description: "Kies waar je je aandacht aan wilt besteden.",
   },
   {
-    href: "/challenge",
+    href: CHALLENGE_PATH,
     title: "Challenge",
-    icon: "bolt",
+    icon: Zap,
     description: "Probeer gezondere gewoontes uit met je smartphone.",
   },
   {
-    href: "/change",
+    href: CHANGE_PATH,
     title: "Change",
-    icon: "sprout",
+    icon: Sprout,
     description: "Kijk terug en houd vast wat voor jou werkt.",
   },
 ] as const satisfies readonly FitphoneStep[];

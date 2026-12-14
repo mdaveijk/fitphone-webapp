@@ -1,47 +1,34 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { ArrowRight, ChevronLeft, X } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { educationTopics, FITPHONE_WEBSITE, practicalTopics, SHOW_PRACTICAL_TOOLS, type KnowledgeTopic } from "../lib/knowledge-topics";
 import { Icon } from "./Icon";
 import { TopicCard } from "./TopicCard";
 
 const TOPIC_PARAM = "onderwerp";
-
-function currentTopic() {
-  const id = new URLSearchParams(window.location.search).get(TOPIC_PARAM);
-  return [...educationTopics, ...practicalTopics].find((topic) => topic.id === id);
-}
-
-function topicHref(id: string) {
-  const url = new URL(window.location.href);
-  url.searchParams.set(TOPIC_PARAM, id);
-  return `${url.pathname}${url.search}${url.hash}`;
-}
+const ARTICLE_STATE = { fitphoneTopicReader: true };
 
 export function KnowledgeScreen() {
-  const [topic, setTopic] = useState(currentTopic);
+  const [params] = useSearchParams();
+  const { hash, state } = useLocation();
+  const navigate = useNavigate();
+  const topicId = params.get(TOPIC_PARAM);
+  const topic = [...educationTopics, ...practicalTopics].find(({ id }) => id === topicId);
 
-  useEffect(() => {
-    function syncTopic() { setTopic(currentTopic()); }
-    window.addEventListener("popstate", syncTopic);
-    return () => window.removeEventListener("popstate", syncTopic);
-  }, []);
-
-  function openTopic(event: MouseEvent<HTMLAnchorElement>, nextTopic: KnowledgeTopic) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    event.currentTarget.focus({ preventScroll: true });
-    window.history.pushState({ ...window.history.state, fitphoneTopicReader: true }, "", event.currentTarget.href);
-    setTopic(nextTopic);
+  function topicDestination(id: string) {
+    const search = new URLSearchParams(params);
+    search.set(TOPIC_PARAM, id);
+    return { search: search.toString(), hash };
   }
 
   function closeTopic() {
-    if (window.history.state?.fitphoneTopicReader) {
-      window.history.back();
+    if (state?.fitphoneTopicReader) {
+      navigate(-1);
       return;
     }
-    const url = new URL(window.location.href);
-    url.searchParams.delete(TOPIC_PARAM);
-    window.history.replaceState(window.history.state, "", url);
-    setTopic(undefined);
+    const search = new URLSearchParams(params);
+    search.delete(TOPIC_PARAM);
+    navigate({ search: search.toString(), hash }, { replace: true, state });
   }
 
   function renderTopics(topics: readonly KnowledgeTopic[]) {
@@ -49,7 +36,15 @@ export function KnowledgeScreen() {
       <ul className="topic-grid knowledge-topics" role="list">
         {topics.map((item) => (
           <li key={item.id} id={`topic-card-${item.id}`}>
-            <TopicCard variant="navigation" title={item.title} icon={item.icon} theme={item.theme} decoration="waves" href={topicHref(item.id)} onClick={(event) => openTopic(event, item)} />
+            <TopicCard
+              variant="navigation"
+              title={item.title}
+              icon={item.icon}
+              theme={item.theme}
+              decoration="waves"
+              to={topicDestination(item.id)}
+              state={ARTICLE_STATE}
+            />
           </li>
         ))}
       </ul>
@@ -115,22 +110,22 @@ function TopicReader({ topic, onClose }: { topic?: KnowledgeTopic; onClose: () =
         <>
           <header className="topic-reader-bar">
             <button type="button" className="topic-reader-close" ref={closeRef} onClick={onClose}>
-              <span className="reader-back-icon"><Icon name="arrow-right" size={19} /></span>
-              <span className="reader-close-icon"><Icon name="close" size={19} /></span>
+              <span className="reader-back-icon"><Icon glyph={ChevronLeft} size="button" /></span>
+              <span className="reader-close-icon"><Icon glyph={X} size="button" /></span>
               Terug naar Kennis
             </button>
           </header>
           <article className="topic-article">
             <header className="topic-article-hero" data-topic-theme={topic.theme}>
               <span className="topic-decoration" data-decoration="waves" aria-hidden="true" />
-              <span className="topic-symbol"><Icon name={topic.icon} size={34} /></span>
+              <span className="topic-symbol"><Icon glyph={topic.icon} size="featured" /></span>
               <p className="topic-article-label">Voorbeeldartikel</p>
               <h2 id="topic-reader-title">{topic.title}</h2>
             </header>
             <div className="topic-article-body">
               <p className="topic-article-lead">{topic.intro}</p>
               {topic.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-              <a className="topic-article-source" href={topic.websiteUrl ?? FITPHONE_WEBSITE}>Bezoek de Fitphone-website <Icon name="arrow-right" size={17} /></a>
+              <a className="topic-article-source" href={topic.websiteUrl ?? FITPHONE_WEBSITE}>Bezoek de Fitphone-website <Icon glyph={ArrowRight} /></a>
             </div>
           </article>
         </>
