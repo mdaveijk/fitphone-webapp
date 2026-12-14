@@ -1,28 +1,23 @@
 ﻿import {
-  Annoyed,
   Bell,
   Check,
   ChevronRight,
   CircleAlert,
   CircleHelp,
-  Frown,
   Info,
-  Laugh,
-  Meh,
   Moon,
   Settings,
   ShieldCheck,
-  Smile,
   Smartphone,
   Sunrise,
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { CHALLENGE_DETAIL_PATH, CHALLENGE_PATH, METHOD_PATH, NAME_PATH, WELCOME_PATH, getStepsSuffix } from "../lib/navigation";
 import { localDate } from "../lib/validation";
-import { challengeCategories, getGoalSummaries, getWellbeing, saveWellbeing, type JournalEntry, type Reflection } from "../lib/wellbeing";
+import { challengeCategories, getGoalSummaries, getWellbeing, saveWellbeing, type Reflection } from "../lib/wellbeing";
 import { DayChallengeCard } from "./DayChallengeScreens";
 import { Icon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
@@ -136,48 +131,6 @@ export function ChangeScreen() {
       {feedback}
       <button className="onboarding-action onboarding-primary" disabled={!Object.values(reflection).some((value) => value.trim())}>Reflectie opslaan</button>
     </form>
-  );
-}
-
-const questions = [
-  { field: "challenges", label: "Tevreden over je challenges?" },
-  { field: "mood", label: "Hoe voel je je?" },
-  { field: "screenUse", label: "Hoe gezond was je schermgebruik?" },
-  { field: "goals", label: "Tevreden over je doelen?" },
-] as const;
-const moods = [Frown, Annoyed, Meh, Smile, Laugh] as const;
-
-export function JournalScreen() {
-  const today = localDate();
-  const [entry, setEntry] = useState<JournalEntry>(() => getWellbeing().journal?.[today] ?? {});
-  const { save, feedback } = useSaveFeedback();
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    save(() => saveWellbeing((current) => ({ journal: { ...current.journal, [today]: entry } })), "Je dagboek is opgeslagen.");
-  }
-
-  return (
-    <>
-      <h1 className="fitphone-heading">Hoe was jouw dag?</h1>
-      <form className="work-form journal-form" onSubmit={submit}>
-        {questions.map(({ field, label }) => (
-          <fieldset className="work-fieldset" key={field}>
-            <legend>{label}</legend>
-            <div className="rating-grid">
-              {Array.from({ length: field === "mood" ? moods.length : 10 }, (_, index) => index + 1).map((value) => (
-                <label key={value}>
-                  <input type="radio" name={field} value={value} checked={entry[field] === value} onChange={() => setEntry({ ...entry, [field]: value })} aria-label={`${value} van ${field === "mood" ? 5 : 10}`} />
-                  <span aria-hidden="true">{field === "mood" ? <Icon glyph={moods[value - 1]} size="button" /> : value}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-        {feedback}
-        <button className="onboarding-action onboarding-primary" disabled={!Object.keys(entry).length}>Opslaan</button>
-      </form>
-    </>
   );
 }
 
