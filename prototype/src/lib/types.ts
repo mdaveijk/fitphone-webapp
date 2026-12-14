@@ -1,6 +1,8 @@
 export type Platform = "ios" | "android";
 export type PickupMetric = "pickups" | "unlocks" | "activations";
 export type Period = "daily" | "weekly" | "average" | "unknown";
+export type CheckPeriod = "daily" | "weekly";
+export type CheckReflection = { satisfaction: number; relationship: number; impact: number };
 export interface AppUsage {
   name: string;
   durationMinutes: number;
@@ -18,6 +20,11 @@ export interface Measurement {
   apps: AppUsage[];
   source: "screenshot" | "manual";
   platform: Platform;
+  period?: CheckPeriod;
+  notifications?: number | null;
+  topApps?: string[];
+  reflection?: CheckReflection;
+  completedAt?: number;
 }
 export interface ParsedScreenshot {
   date: string | null;

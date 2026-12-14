@@ -16,10 +16,6 @@
   --day-no-tint: #422827;
 }
 
-.onboarding-work:has(.day-flow) {
-  align-items: start;
-}
-
 .onboarding-detail:has(.day-flow) {
   gap: 12px;
   padding-top: 12px;

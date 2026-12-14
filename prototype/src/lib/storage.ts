@@ -1,3 +1,4 @@
+import { checkPeriod, isCheckMeasurement } from "./check";
 import type { Measurement, MeasurementDraft } from "./types";
 import { validateDraft } from "./validation";
 
@@ -7,6 +8,7 @@ type StorageAccess = Pick<Storage, "getItem" | "setItem">;
 function isMeasurement(value: unknown): value is Measurement {
   if (!value || typeof value !== "object") return false;
   const m = value as Measurement;
+  if (m.period !== undefined) return isCheckMeasurement(m);
   if (
     !["ios", "android"].includes(m.platform) ||
     !["manual", "screenshot"].includes(m.source) ||
@@ -77,7 +79,7 @@ export function loadMeasurements(
   return saved.measurements.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-/** One confirmed measurement per day and platform; screenshot binaries and OCR text are never persisted. */
+/** One confirmed measurement per date, platform and period. */
 export function saveMeasurement(
   measurement: Measurement,
   storage: StorageAccess = localStorage,
@@ -87,7 +89,7 @@ export function saveMeasurement(
   const previous = loadMeasurements(storage);
   const measurements = [
     ...previous.filter(
-      (m) => m.date !== measurement.date || m.platform !== measurement.platform,
+      (m) => m.date !== measurement.date || m.platform !== measurement.platform || checkPeriod(m) !== checkPeriod(measurement),
     ),
     measurement,
   ].sort((a, b) => b.date.localeCompare(a.date));

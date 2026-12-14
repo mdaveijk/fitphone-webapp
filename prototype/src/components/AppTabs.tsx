@@ -49,7 +49,7 @@ function Home() {
                 {new Intl.DateTimeFormat("nl-NL", { dateStyle: "long" }).format(new Date(`${latest.date}T12:00:00`))}
               </time>
               {latest.screenTimeMinutes !== null && (
-                <p>{formatDuration(latest.screenTimeMinutes)} schermtijd</p>
+                <p>{formatDuration(latest.screenTimeMinutes)} schermtijd{latest.period === "weekly" ? " per dag" : ""}</p>
               )}
             </div>
           ) : <h2>Je metingen konden niet worden geladen</h2>}
@@ -101,7 +101,7 @@ function Steps() {
 
 export function AppTabs() {
   return (
-    <div className="onboarding fitphone-app">
+    <div className="onboarding fitphone-viewport">
       <div className="onboarding-shell fitphone-shell">
         <header className="fitphone-topbar fitphone-header">
           <Link className="onboarding-brand" to={HOME_PATH}>
@@ -110,7 +110,7 @@ export function AppTabs() {
           </Link>
           <Link className="settings-link" to={SETTINGS_PATH} aria-label="Instellingen"><Icon glyph={Settings} size="navigation" /></Link>
         </header>
-        <main className="fitphone-content">
+        <main className="fitphone-content fitphone-scroll">
           <Outlet />
         </main>
         <nav className="fitphone-tabs" aria-label="Hoofdnavigatie">

@@ -5,6 +5,8 @@ export const KNOWLEDGE_PATH = "/kennis";
 export const SETTINGS_PATH = "/instellingen";
 export const CHECK_PATH = "/check";
 export const ENTRY_PATH = "/check/gegevens-invullen";
+export const CHECK_HABITS_PATH = "/check/gewoontes";
+export const CHECK_REFLECTION_PATH = "/check/reflectie";
 export const CHOOSE_PATH = "/choose";
 export const CHALLENGE_PATH = "/challenge";
 export const CHANGE_PATH = "/change";
@@ -22,4 +24,10 @@ export const FROM_STEPS = "?van=stappen";
 
 export function getStepsSuffix(params: URLSearchParams) {
   return params.get("van") === "stappen" ? FROM_STEPS : "";
+}
+
+export function getCheckClockSuffix(params: URLSearchParams) {
+  const search = new URLSearchParams(getStepsSuffix(params));
+  search.set("check", "1");
+  return `?${search}`;
 }

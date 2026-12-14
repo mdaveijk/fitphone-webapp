@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { APP_TABS, AppTabs } from "./components/AppTabs";
-import { CheckScreen, MeasurementEntry } from "./components/CheckScreens";
+import { CheckBehavior, CheckFlow, CheckHabits, CheckReflect } from "./components/CheckFlow";
+import { CheckScreen } from "./components/CheckScreens";
 import { DayIntroduction, DayOverview, DayQuestionScreen } from "./components/DayAssessmentScreens";
 import { DayChallengeSetup, DayChooseHabit } from "./components/DayChallengeScreens";
 import { NameEntry } from "./components/NameEntry";
@@ -12,7 +13,9 @@ import {
   CHALLENGE_DETAIL_PATH,
   CHALLENGE_PATH,
   CHANGE_PATH,
+  CHECK_HABITS_PATH,
   CHECK_PATH,
+  CHECK_REFLECTION_PATH,
   CHOOSE_PATH,
   DAY_CHOOSE_PATH,
   DAY_INTRO_PATH,
@@ -49,8 +52,9 @@ export function AppRoutes() {
   const previousPath = useRef(pathname);
 
   useLayoutEffect(() => {
-    if (previousPath.current !== pathname && navigationType !== "POP") {
-      window.scrollTo(0, 0);
+    if (previousPath.current !== pathname) {
+      document.querySelector(".fitphone-scroll")?.scrollTo(0, 0);
+      if (navigationType !== "POP") window.scrollTo(0, 0);
     }
     previousPath.current = pathname;
   }, [pathname, navigationType]);
@@ -88,14 +92,14 @@ export function AppRoutes() {
         <Route path={INTRO_VIDEO_PATH} element={
           <WorkPage title="Introductievideo"><p>De introductievideo is nog niet beschikbaar.</p></WorkPage>
         } />
-        <Route path={ENTRY_PATH} element={
-          <WorkPage title="Gegevens invullen" back={{ to: CHECK_PATH, label: "Terug naar Check", keepStepsSource: true }}>
-            <MeasurementEntry />
-          </WorkPage>
-        } />
-        <Route path={DAY_INTRO_PATH} element={<DayIntroduction />} />
-        <Route path={DAY_QUESTIONS_PATH} element={<DayQuestionScreen />} />
-        <Route path={DAY_OVERVIEW_PATH} element={<DayOverview />} />
+        <Route element={<CheckFlow />}>
+          <Route path={ENTRY_PATH} element={<CheckBehavior />} />
+          <Route path={CHECK_HABITS_PATH} element={<CheckHabits />} />
+          <Route path={CHECK_REFLECTION_PATH} element={<CheckReflect />} />
+          <Route path={DAY_INTRO_PATH} element={<DayIntroduction />} />
+          <Route path={DAY_QUESTIONS_PATH} element={<DayQuestionScreen />} />
+          <Route path={DAY_OVERVIEW_PATH} element={<DayOverview />} />
+        </Route>
         <Route path={DAY_CHOOSE_PATH} element={<DayChooseHabit />} />
         <Route path={DAY_SETUP_PATH} element={<DayChallengeSetup />} />
         <Route path={CHALLENGE_DETAIL_PATH} element={
