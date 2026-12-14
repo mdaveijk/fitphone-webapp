@@ -1,6 +1,7 @@
 import { ChartNoAxesColumn, CircleCheck, CircleX, Clock } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { activeChallengeMoments, getChallenges } from "../lib/challenge-store";
 import { dayHabits, getAnswerCounts, isAssessmentComplete, updateHabitAnswer, type HabitId } from "../lib/day-habits";
 import { CHECK_HABITS_PATH, CHECK_PATH, CHECK_REFLECTION_PATH, CHOOSE_PATH, DAY_CHOOSE_PATH, DAY_INTRO_PATH, DAY_OVERVIEW_PATH, DAY_QUESTIONS_PATH, HOME_PATH, getCheckClockSuffix, getStepsSuffix } from "../lib/navigation";
 import { CheckStepProgress } from "./CheckStepProgress";
@@ -153,7 +154,8 @@ export function DayQuestionScreen() {
 export function DayOverview() {
   const { suffix, checkSuffix, fromQuestionnaire, heading } = useDayAssessmentNavigation();
   const navigate = useNavigate();
-  const { data: { assessment }, save, feedback } = useDayHabits();
+  const { data: { assessment }, wellbeing, save, feedback } = useDayHabits();
+  const active = activeChallengeMoments(getChallenges(wellbeing));
   if (!assessment) return <Navigate to={`${DAY_INTRO_PATH}${suffix}`} replace />;
   if (!isAssessmentComplete(assessment)) return <Navigate to={`${DAY_QUESTIONS_PATH}${suffix}`} replace />;
   const { answers } = assessment;
@@ -169,12 +171,13 @@ export function DayOverview() {
     <WorkPage title="Zo ziet jouw dag eruit" {...heading} back={{ to: `${DAY_QUESTIONS_PATH}${suffix}`, label: "Terug naar je antwoorden" }}>
       <div className="day-flow">
         <p className="day-intro-copy">Je hebt nu inzicht in je dagelijkse gewoontes. Ontdek op welke momenten je je aandacht misschien anders wilt besteden.</p>
-        <DayHabitClock habits={dayHabits} answers={answers} centre={{ icon: Clock, value: `${yes} / ${dayHabits.length}`, label: "Doe ik al" }} />
+        <DayHabitClock habits={dayHabits} answers={answers} highlighted={active} highlightLabel="actieve challenge"
+          centre={{ icon: Clock, value: `${yes} / ${dayHabits.length}`, label: "Doe ik al" }} />
         <div className="day-answer-counts">
           <p data-status="yes"><Icon glyph={CircleCheck} size="navigation" /><span><strong>{yes} {yes === 1 ? "gewoonte" : "gewoontes"}</strong> Doe ik al</span></p>
           <p data-status="no"><Icon glyph={CircleX} size="navigation" /><span><strong>{no} {no === 1 ? "gewoonte" : "gewoontes"}</strong> Doe ik nog niet</span></p>
         </div>
-        <DayClockLegend />
+        <DayClockLegend highlighted={active.length ? "active" : undefined} />
         <details className="day-note day-results">
           <summary>Alle momenten en antwoorden</summary>
           <ul className="day-list">

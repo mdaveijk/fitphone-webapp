@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, CircleHelp, Clock, Info, Plus, X } from "lucide-react";
 import { useRef, useState, type SubmitEvent } from "react";
 import { Link, Navigate, Outlet, useNavigate, useOutletContext, useSearchParams } from "react-router";
-import { appNameKey, CHECK_DRAFT_KEY, checkPeriod, hasCheckReflection, isCheckDraft, MAX_APP_NAME, MAX_CHECK_APPS, reflectionQuestions, toCheckMeasurement, validateCheckBehavior, type CheckDraft } from "../lib/check";
+import { appNameKey, CHECK_DRAFT_KEY, checkPeriod, hasCheckReflection, isCheckDraft, MAX_APP_NAME, MAX_CHECK_APPS, reflectionQuestions, SUGGESTED_CHECK_APPS, toCheckMeasurement, validateCheckBehavior, type CheckDraft } from "../lib/check";
 import { isAssessmentComplete } from "../lib/day-habits";
 import { CHECK_HABITS_PATH, CHECK_PATH, CHECK_REFLECTION_PATH, DAY_INTRO_PATH, ENTRY_PATH, getCheckClockSuffix, getStepsSuffix } from "../lib/navigation";
 import { loadMeasurements, saveMeasurement } from "../lib/storage";
@@ -13,8 +13,6 @@ import { CheckStepProgress } from "./CheckStepProgress";
 import { Icon } from "./Icon";
 import { WorkPage } from "./Onboarding";
 import { ReflectionSlider } from "./ReflectionSlider";
-
-const suggestedApps = ["WhatsApp", "Instagram", "TikTok", "YouTube", "Snapchat", "Spotify", "Facebook", "Chrome", "Safari", "Signal", "Telegram", "Netflix", "Reddit", "Discord", "LinkedIn"];
 
 function emptyDraft(platform: Platform, topApps: string[]): CheckDraft {
   return { date: localDate(), platform, period: "daily", hours: "", minutes: "", pickups: "", notifications: "", topApps, reflection: {} };
@@ -143,10 +141,10 @@ function CheckApps({ selected, onChange }: { selected: string[]; onChange: (apps
   const search = useRef<HTMLInputElement>(null);
   const queryKey = appNameKey(query);
   const selectedKeys = selected.map(appNameKey);
-  const exactMatch = suggestedApps.find((name) => appNameKey(name) === queryKey);
+  const exactMatch = SUGGESTED_CHECK_APPS.find((name) => appNameKey(name) === queryKey);
   const canAdd = Boolean(queryKey) && !selectedKeys.includes(queryKey);
   const atLimit = selected.length >= MAX_CHECK_APPS;
-  const suggestions = suggestedApps.filter((name) => {
+  const suggestions = SUGGESTED_CHECK_APPS.filter((name) => {
     const key = appNameKey(name);
     return key.includes(queryKey) && !selectedKeys.includes(key);
   }).slice(0, 6);

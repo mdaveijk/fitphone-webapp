@@ -1,10 +1,11 @@
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 import type { DayHabits } from "../lib/day-habits";
 import { getStepsSuffix } from "../lib/navigation";
-import { getWellbeing, saveWellbeing, WELLBEING_KEY } from "../lib/wellbeing";
+import { saveWellbeing } from "../lib/wellbeing";
 import { Icon } from "./Icon";
+import { useWellbeing } from "./useWellbeing";
 
 export function useDaySuffix() {
   const [params] = useSearchParams();
@@ -12,23 +13,12 @@ export function useDaySuffix() {
 }
 
 export function useDayHabits() {
-  const [data, setData] = useState(() => getWellbeing().dayHabits ?? {});
+  const wellbeing = useWellbeing();
   const [error, setError] = useState(false);
-
-  useEffect(() => {
-    function sync(event: StorageEvent) {
-      if (event.key === WELLBEING_KEY || event.key === null) {
-        setData(getWellbeing().dayHabits ?? {});
-      }
-    }
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
 
   function save(update: (current: DayHabits) => DayHabits) {
     try {
       const saved = saveWellbeing((current) => ({ dayHabits: update(current.dayHabits ?? {}) }));
-      setData(saved.dayHabits ?? {});
       setError(false);
       return saved.dayHabits;
     } catch {
@@ -37,7 +27,8 @@ export function useDayHabits() {
   }
 
   return {
-    data,
+    data: wellbeing.dayHabits ?? {},
+    wellbeing,
     save,
     feedback: error && (
       <p className="work-feedback with-inline-icon" role="alert">

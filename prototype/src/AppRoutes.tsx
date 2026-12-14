@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { APP_TABS, AppTabs } from "./components/AppTabs";
+import { ChallengeEditorRoute } from "./components/ChallengeEditor";
+import { ChallengeReview, ChallengeScreen, LegacyCategoryChallenge } from "./components/ChallengeScreens";
 import { CheckBehavior, CheckFlow, CheckHabits, CheckReflect } from "./components/CheckFlow";
 import { CheckScreen } from "./components/CheckScreens";
 import { ChooseActivityScreen, ChooseFlow, ChooseOverview, ChooseThemeScreen } from "./components/ChooseScreens";
@@ -8,11 +10,14 @@ import { DayIntroduction, DayOverview, DayQuestionScreen } from "./components/Da
 import { DayChallengeSetup, DayChooseHabit } from "./components/DayChallengeScreens";
 import { NameEntry } from "./components/NameEntry";
 import { MethodScreen, Onboarding, WelcomeScreen, WorkPage } from "./components/Onboarding";
-import { ChallengeDetail, ChallengeScreen, ChangeScreen, SettingsScreen } from "./components/WellbeingScreens";
+import { ChangeScreen, SettingsScreen } from "./components/WellbeingScreens";
 import { FITPHONE_STEPS } from "./lib/fitphone-steps";
 import {
   CHALLENGE_DETAIL_PATH,
+  CHALLENGE_EDIT_PATH,
+  CHALLENGE_NEW_PATH,
   CHALLENGE_PATH,
+  CHALLENGE_REVIEW_PATH,
   CHANGE_PATH,
   CHECK_HABITS_PATH,
   CHECK_PATH,
@@ -35,7 +40,6 @@ import { hasCompletedOnboarding } from "./lib/onboarding-profile";
 
 const stepScreens = {
   [CHECK_PATH]: CheckScreen,
-  [CHALLENGE_PATH]: ChallengeScreen,
   [CHANGE_PATH]: ChangeScreen,
 };
 
@@ -85,7 +89,7 @@ export function AppRoutes() {
       </Route>
       <Route element={<Onboarding variant="work" />}>
         {FITPHONE_STEPS.map(({ href, title }) => {
-          if (href === CHOOSE_PATH) return null;
+          if (href === CHOOSE_PATH || href === CHALLENGE_PATH) return null;
           const Screen = stepScreens[href];
           return <Route key={href} path={href} element={<WorkPage title={title}><Screen /></WorkPage>} />;
         })}
@@ -109,11 +113,11 @@ export function AppRoutes() {
         </Route>
         <Route path={DAY_CHOOSE_PATH} element={<DayChooseHabit />} />
         <Route path={DAY_SETUP_PATH} element={<DayChallengeSetup />} />
-        <Route path={CHALLENGE_DETAIL_PATH} element={
-          <WorkPage title="24-uurschallenge" back={{ to: CHALLENGE_PATH, label: "Terug naar Challenge", keepStepsSource: true }}>
-            <ChallengeDetail />
-          </WorkPage>
-        } />
+        <Route path={CHALLENGE_PATH} element={<ChallengeScreen />} />
+        <Route path={CHALLENGE_NEW_PATH} element={<ChallengeEditorRoute />} />
+        <Route path={CHALLENGE_REVIEW_PATH} element={<ChallengeReview />} />
+        <Route path={CHALLENGE_EDIT_PATH} element={<ChallengeEditorRoute />} />
+        <Route path={CHALLENGE_DETAIL_PATH} element={<LegacyCategoryChallenge />} />
         <Route path={SETTINGS_PATH} element={
           <WorkPage title="Instellingen" back={{ to: HOME_PATH, label: "Terug naar Home" }}>
             <SettingsScreen />

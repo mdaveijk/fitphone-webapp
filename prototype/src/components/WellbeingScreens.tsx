@@ -1,26 +1,20 @@
 ﻿import {
-  Bell,
   Check,
-  ChevronRight,
   CircleAlert,
   CircleHelp,
   Info,
-  Moon,
-  Settings,
   ShieldCheck,
-  Smartphone,
-  Sunrise,
-  Users,
-  type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { CHALLENGE_DETAIL_PATH, CHALLENGE_PATH, METHOD_PATH, NAME_PATH, WELCOME_PATH, getStepsSuffix } from "../lib/navigation";
+import { Link } from "react-router";
+import { getChallenges, isActiveChallenge } from "../lib/challenge-store";
+import { METHOD_PATH, NAME_PATH, WELCOME_PATH, challengeReviewPath } from "../lib/navigation";
 import { localDate } from "../lib/validation";
-import { challengeCategories, getGoalSummaries, getWellbeing, saveWellbeing, type Reflection } from "../lib/wellbeing";
-import { DayChallengeCard } from "./DayChallengeScreens";
+import { getGoalSummaries, saveWellbeing, type Reflection } from "../lib/wellbeing";
+import { useDaySuffix } from "./DayHabitControls";
 import { Icon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
+import { useWellbeing } from "./useWellbeing";
 
 function useSaveFeedback() {
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
@@ -39,82 +33,14 @@ function useSaveFeedback() {
   };
 }
 
-const challengeIcons: Record<(typeof challengeCategories)[number]["id"], LucideIcon> = {
-  notifications: Bell,
-  appAccess: Settings,
-  habit: Smartphone,
-  sleep: Moon,
-  morning: Sunrise,
-  together: Users,
-};
-
-export function ChallengeScreen() {
-  const [wellbeing] = useState(getWellbeing);
-  const [active, setActive] = useState(wellbeing.challenge);
-  const [search] = useSearchParams();
-  const suffix = getStepsSuffix(search);
-  const { save, feedback } = useSaveFeedback();
-  return (
-    <>
-      <DayChallengeCard data={wellbeing.dayHabits ?? {}} />
-      <section className="work-panel fitphone-card">
-        <h2>Mijn challenges</h2>
-        {active ? (
-          <>
-            <p>{active.action}</p>
-            <p>{active.endsAt > Date.now() ? "Challenge loopt" : "De 24 uur zijn voorbij"}</p>
-            <button type="button" className="work-text-button" onClick={() => save(() => {
-              saveWellbeing(() => ({ challenge: null }));
-              setActive(null);
-            }, "Challenge verwijderd.")}>Verwijder challenge</button>
-          </>
-        ) : <p>Je hebt nog geen challenge uit de onderstaande categorieën gekozen.</p>}
-        {feedback}
-      </section>
-      <section className="feature-list">
-        <h2>Challenges per categorie</h2>
-        {challengeCategories.map(({ id, title }, index) => {
-          const params = new URLSearchParams(suffix);
-          params.set("categorie", String(index));
-          return <Link key={title} className="fitphone-card fitphone-step" to={`${CHALLENGE_DETAIL_PATH}?${params}`}>
-            <Icon glyph={challengeIcons[id]} size="category" /><strong>{title}</strong><Icon glyph={ChevronRight} />
-          </Link>;
-        })}
-      </section>
-    </>
-  );
-}
-
-export function ChallengeDetail() {
-  const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const index = Number(params.get("categorie") ?? "NaN");
-  const challenge = challengeCategories[index] ?? challengeCategories[2];
-  const current = getWellbeing();
-  const goals = getGoalSummaries(current);
-  const { save, feedback } = useSaveFeedback();
-
-  return (
-    <>
-      <p>Ga 24 uur aan de slag met een concrete uitdaging.</p>
-      {goals.length > 0 && <div className="work-panel fitphone-card"><h2>Jouw doelen</h2><p>{goals.join(" · ")}</p></div>}
-      <div className="work-panel fitphone-card"><h2 className="with-inline-icon"><Icon glyph={challengeIcons[challenge.id]} /> Challenge</h2><p>{challenge.action}</p><p>Duur: 24 uur</p></div>
-      {current.challenge && <p>Een nieuwe challenge vervangt je huidige challenge.</p>}
-      {feedback}
-      <button type="button" className="onboarding-action onboarding-primary" onClick={() => save(() => {
-        saveWellbeing(() => ({ challenge: { action: challenge.action, endsAt: Date.now() + 24 * 60 * 60 * 1000 } }));
-        navigate(`${CHALLENGE_PATH}${getStepsSuffix(params)}`);
-      }, "Challenge gestart.")}>Start challenge</button>
-    </>
-  );
-}
-
 const reflectionFields = { learned: "Wat heb je geleerd?", helped: "Wat heeft je geholpen?", next: "Hoe wil je verder?" };
 
 export function ChangeScreen() {
   const today = localDate();
-  const data = getWellbeing();
+  const suffix = useDaySuffix();
+  const data = useWellbeing();
   const goals = getGoalSummaries(data);
+  const challenges = getChallenges(data).filter((record) => isActiveChallenge(record));
   const [reflection, setReflection] = useState<Reflection>(() => data.reflections?.[today] ?? { learned: "", helped: "", next: "" });
   const { save, feedback } = useSaveFeedback();
   return (
@@ -124,7 +50,12 @@ export function ChangeScreen() {
     }}>
       <h2>Hoe blijf ik smartfit?</h2>
       {goals.length > 0 && <div className="work-panel fitphone-card"><h3>Gekozen doelen</h3><p>{goals.join(" · ")}</p></div>}
-      {data.challenge && <div className="work-panel fitphone-card"><h3>Challenge</h3><p>{data.challenge.action}</p></div>}
+      {challenges.length > 0 && <section className="work-panel fitphone-card">
+        <h3>Mijn challenges</h3>
+        <ul className="challenge-list challenge-related">
+          {challenges.map((challenge) => <li key={challenge.id}><Link to={challengeReviewPath(challenge.id, suffix)}>{challenge.title}</Link></li>)}
+        </ul>
+      </section>}
       {(Object.keys(reflectionFields) as Array<keyof Reflection>).map((field) => (
         <label key={field} className="work-field">{reflectionFields[field]}<textarea rows={2} value={reflection[field]} onChange={(event) => setReflection({ ...reflection, [field]: event.target.value })} /></label>
       ))}

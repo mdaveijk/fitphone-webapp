@@ -12,6 +12,7 @@ import "./topics.css";
 import "./choose.css";
 import "./day-habits.css";
 import "./check.css";
+import "./challenge.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

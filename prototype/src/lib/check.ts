@@ -3,6 +3,7 @@ import { durationFields, isValidDate, localDate } from "./validation";
 
 export const MAX_CHECK_APPS = 5;
 export const MAX_APP_NAME = 100;
+export const SUGGESTED_CHECK_APPS = ["WhatsApp", "Instagram", "TikTok", "YouTube", "Snapchat", "Spotify", "Facebook", "Chrome", "Safari", "Signal", "Telegram", "Netflix", "Reddit", "Discord", "LinkedIn"];
 export const MAX_CHECK_COUNT = 10000;
 
 export const reflectionQuestions = [
