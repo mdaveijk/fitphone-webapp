@@ -178,21 +178,6 @@
   border-bottom: 0;
 }
 
-.chart-track,
-.chart-track span {
-  display: block;
-  height: 8px;
-  border-radius: 8px;
-}
-
-.chart-track {
-  background: var(--onboarding-chart-track);
-}
-
-.chart-track span {
-  background: var(--onboarding-orange);
-}
-
 .feature-list .fitphone-step > svg:first-child {
   color: var(--onboarding-accent);
 }

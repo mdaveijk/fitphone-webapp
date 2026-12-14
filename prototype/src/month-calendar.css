@@ -1,0 +1,106 @@
+.month-calendar {
+  padding: 0.25rem 3px 4px;
+  border: 1px solid var(--onboarding-line);
+  border-radius: 17px;
+  background: var(--onboarding-surface);
+}
+
+.month-calendar-bar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  text-align: center;
+}
+
+.month-calendar-bar h2 {
+  font-size: 1.15rem;
+}
+
+.month-calendar-bar h2::first-letter {
+  text-transform: uppercase;
+}
+
+.month-calendar-nav,
+.month-calendar-day {
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+}
+
+.month-calendar-nav {
+  min-height: 44px;
+}
+
+.month-calendar-nav[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.month-calendar-grid {
+  width: 100%;
+  border-spacing: 3px;
+  table-layout: fixed;
+}
+
+.month-calendar-grid th {
+  padding-bottom: 0.2rem;
+  color: var(--onboarding-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.month-calendar-grid td {
+  padding: 0;
+}
+
+.month-calendar-day {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.15rem 0 0.35rem;
+  line-height: 1.15;
+  font-weight: 650;
+}
+
+.month-calendar-day[data-entry="true"]::after {
+  position: absolute;
+  inset-block-end: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.month-calendar-day[aria-current="date"] {
+  color: var(--onboarding-accent);
+  font-weight: 800;
+}
+
+.month-calendar-day:disabled {
+  color: var(--onboarding-muted);
+  opacity: 0.55;
+}
+
+.month-calendar-day[aria-pressed="true"] {
+  border-color: var(--onboarding-accent);
+  background: var(--onboarding-highlight);
+  color: var(--onboarding-accent);
+  font-weight: 800;
+}
+
+.month-calendar-day:focus-visible,
+.month-calendar-nav:focus-visible {
+  outline: 2px solid var(--onboarding-accent);
+  outline-offset: 0;
+}
+
+@media (hover: hover) {
+  .month-calendar-nav:not([aria-disabled="true"]):hover,
+  .month-calendar-day[aria-pressed="false"]:not(:disabled):hover {
+    background: var(--onboarding-card);
+  }
+}
