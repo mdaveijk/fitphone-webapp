@@ -1,5 +1,7 @@
 import { isDayHabits, type DayHabits } from "./day-habits";
+import { isJournalEntry, type JournalEntry } from "./journal";
 import { getGoalActivity, goalStatement, isPersonalGoal, type GoalAnswers, type PersonalGoal } from "./personal-goals";
+import { isValidDate, localDate } from "./validation";
 
 export const challengeCategories = [
   { id: "notifications", title: "Meldingen en onderbrekingen", action: "Zet niet-essentiële meldingen uit" },
@@ -10,14 +12,15 @@ export const challengeCategories = [
   { id: "together", title: "Challenge met elkaar", action: "Spreek met iemand een telefoonvrij moment af" },
 ] as const;
 
-export type JournalEntry = { challenges?: number; mood?: number; screenUse?: number; goals?: number };
+export type LegacyJournalEntry = { challenges?: number; mood?: number; screenUse?: number; goals?: number };
 export type Reflection = { learned: string; helped: string; next: string };
-type Wellbeing = {
+export type Wellbeing = {
   goals?: string[];
   customGoals?: string[];
   personalGoals?: PersonalGoal[];
   challenge?: { action: string; endsAt: number } | null;
-  journal?: Record<string, JournalEntry>;
+  journal?: Record<string, LegacyJournalEntry>;
+  dailyJournal?: Record<string, JournalEntry>;
   reflections?: Record<string, Reflection>;
   dayHabits?: DayHabits;
 };
@@ -30,13 +33,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isWellbeing(value: unknown): value is Wellbeing {
   if (!isRecord(value)) return false;
-  const { goals, customGoals, personalGoals, challenge, journal, reflections, dayHabits } = value;
+  const { goals, customGoals, personalGoals, challenge, journal, dailyJournal, reflections, dayHabits } = value;
   return (goals === undefined || (Array.isArray(goals) && goals.every((goal) => typeof goal === "string")))
     && (customGoals === undefined || (Array.isArray(customGoals) && customGoals.every((goal) => typeof goal === "string")))
     && (personalGoals === undefined || (Array.isArray(personalGoals) && personalGoals.every(isPersonalGoal)))
     && (challenge == null || (isRecord(challenge) && typeof challenge.action === "string" && typeof challenge.endsAt === "number"))
     && (dayHabits === undefined || isDayHabits(dayHabits))
     && (journal === undefined || (isRecord(journal) && Object.values(journal).every((entry) => isRecord(entry))))
+    && (dailyJournal === undefined || (isRecord(dailyJournal) && Object.entries(dailyJournal).every(([date, entry]) =>
+      isValidDate(date) && isJournalEntry(entry),
+    )))
     && (reflections === undefined || (isRecord(reflections) && Object.values(reflections).every((entry) =>
       isRecord(entry) && [entry.learned, entry.helped, entry.next].every((field) => typeof field === "string"),
     )));
@@ -61,6 +67,19 @@ export function saveWellbeing(update: (current: Wellbeing) => Partial<Wellbeing>
   const saved = { ...current, ...update(current) };
   localStorage.setItem(WELLBEING_KEY, JSON.stringify(saved));
   return saved;
+}
+
+export function saveJournalEntry(date: string, entry: JournalEntry, mode: "create" | "edit" = "create") {
+  if (!isValidDate(date) || date > localDate() || !isJournalEntry(entry)) {
+    throw new Error("Je dagboek bevat een ongeldige datum of ongeldige antwoorden.");
+  }
+
+  return saveWellbeing((current) => {
+    const previous = current.dailyJournal?.[date];
+    if (mode === "edit" && !previous) throw new Error("Deze reflectie is niet meer beschikbaar.");
+    if (mode === "create" && previous) return {};
+    return { dailyJournal: { ...current.dailyJournal, [date]: entry } };
+  });
 }
 
 export function getLegacyGoals(data: Wellbeing) {

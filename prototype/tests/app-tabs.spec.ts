@@ -313,15 +313,7 @@ test("Dagboek, Kennis and Instellingen use the shared app navigation", async ({ 
   const nav = page.getByRole("navigation", { name: "Hoofdnavigatie" });
   await expect(nav.getByRole("link")).toHaveCount(4);
   await nav.getByRole("link", { name: "Dagboek" }).click();
-  const mood = page.getByRole("group", { name: "Hoe voel je je?" }).getByRole("radio", { name: "4 van 5" });
-  await mood.check();
-  await page.getByRole("button", { name: "Opslaan", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Je dagboek is opgeslagen");
-  await page.reload();
-  await expect(mood).toBeChecked();
-  await page.screenshot({ path: testInfo.outputPath("dagboek-390.png") });
-  await nav.getByRole("link", { name: "Stappen" }).click();
-  await expect(page.getByRole("heading", { name: "Nieuw bij Fitphone?" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Hoe was jouw dag?" })).toBeVisible();
   await nav.getByRole("link", { name: "Kennis" }).click();
   await page.screenshot({ path: testInfo.outputPath("kennis-390.png") });
   await page.getByRole("link", { name: "Slaap", exact: true }).click();

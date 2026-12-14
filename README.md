@@ -1,7 +1,7 @@
 # fitphone-webapp
 A mobile-first web application for Fitphone, a research initiative promoting healthy and conscious smartphone use.
 
-The [Fitphone prototype](prototype/README.md) uses React, TypeScript and Vite. Its circular welcome screen leads to Home, Stappen, Dagboek and Kennis.
+The [Fitphone prototype](prototype/README.md) uses React, TypeScript and Vite. 
 
 From the repository root, with Node.js 22.12 or newer:
 

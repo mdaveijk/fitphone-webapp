@@ -4,12 +4,13 @@ import { FITPHONE_STEPS } from "../lib/fitphone-steps";
 import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH } from "../lib/navigation";
 import { readOnboardingName } from "../lib/onboarding-profile";
 import { loadMeasurements } from "../lib/storage";
+import { localDate } from "../lib/validation";
 import { getGoalSummaries, getWellbeing } from "../lib/wellbeing";
 import { DayHabitsHomeCard } from "./DayHabitsHomeCard";
 import { Icon } from "./Icon";
+import { JournalScreen } from "./JournalScreen";
 import { formatDuration } from "./Overview";
 import { KnowledgeScreen } from "./KnowledgeScreen";
-import { JournalScreen } from "./WellbeingScreens";
 
 export const APP_TABS = [
   { href: HOME_PATH, label: "Home", icon: House, Screen: Home },
@@ -32,6 +33,7 @@ function Home() {
   const latest = activity?.[0];
   const wellbeing = getWellbeing();
   const goals = getGoalSummaries(wellbeing);
+  const journalComplete = wellbeing.dailyJournal?.[localDate()] !== undefined;
 
   return (
     <>
@@ -55,6 +57,11 @@ function Home() {
           ) : <h2>Je metingen konden niet worden geladen</h2>}
         </section>
       )}
+      <Link className="fitphone-card fitphone-step" to={JOURNAL_PATH}>
+        <span className="onboarding-step-icon"><Icon glyph={BookOpen} size="category" /></span>
+        <div><strong>Dagboek</strong><p>{journalComplete ? "Vandaag ingevuld" : "Jouw dagelijkse reflectie"}</p></div>
+        <Icon glyph={ChevronRight} />
+      </Link>
     </>
   );
 }
@@ -63,7 +70,7 @@ function Steps() {
   const activity = readActivity();
   const wellbeing = getWellbeing();
   const hasOtherActivity = wellbeing.goals?.length || wellbeing.personalGoals?.length || wellbeing.challenge || wellbeing.dayHabits?.assessment
-    || Object.keys(wellbeing.journal ?? {}).length || Object.keys(wellbeing.reflections ?? {}).length;
+    || Object.keys(wellbeing.journal ?? {}).length || Object.keys(wellbeing.dailyJournal ?? {}).length || Object.keys(wellbeing.reflections ?? {}).length;
   const showIntro = activity?.length === 0 && !hasOtherActivity;
 
   return (

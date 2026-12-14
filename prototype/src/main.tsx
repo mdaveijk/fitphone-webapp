@@ -7,6 +7,7 @@ import "./styles.css";
 import "./onboarding.css";
 import "./app-tabs.css";
 import "./work-screens.css";
+import "./journal.css";
 import "./topics.css";
 import "./choose.css";
 import "./day-habits.css";
