@@ -59,20 +59,22 @@ export function WorkPage({
   back,
   section,
   beforeTitle,
+  focusTitle = false,
   children,
 }: {
   title: string;
   back?: { label: string } & ({ to: string; keepStepsSource?: boolean } | { onClick: () => void });
   section?: { label: string; icon: LucideIcon };
   beforeTitle?: ReactNode;
+  focusTitle?: boolean;
   children: ReactNode;
 }) {
   const [params] = useSearchParams();
   const heading = useRef<HTMLHeadingElement>(null);
   const questionnaire = Boolean(beforeTitle);
   useEffect(() => {
-    if (questionnaire) heading.current?.focus({ preventScroll: true });
-  }, [questionnaire, title]);
+    if (questionnaire || focusTitle) heading.current?.focus({ preventScroll: true });
+  }, [focusTitle, questionnaire, title]);
   const suffix = getStepsSuffix(params);
   const defaultBack: { to: string; label: string; keepStepsSource?: boolean } = suffix
     ? { to: STEPS_PATH, label: "Terug naar stappen" }
@@ -96,7 +98,7 @@ export function WorkPage({
         )}
         {section && <span className="work-section with-inline-icon"><Icon glyph={section.icon} size="button" />{section.label}</span>}
         {beforeTitle}
-        <h1 className="onboarding-title" ref={heading} tabIndex={questionnaire ? -1 : undefined}>{title}</h1>
+        <h1 className="onboarding-title" ref={heading} tabIndex={questionnaire || focusTitle ? -1 : undefined}>{title}</h1>
       </div>
       {children}
     </main>

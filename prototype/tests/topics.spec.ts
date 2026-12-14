@@ -1,41 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("keeps existing goals and supports adding, editing and deselecting a custom goal", async ({ page }, testInfo) => {
-  await page.goto("/choose");
-  await page.evaluate(() => localStorage.setItem("fitphone.wellbeing.v1", JSON.stringify({ goals: ["Sport", "Anders"] })));
-  await page.reload();
-  await expect(page.getByRole("checkbox", { name: "Sport", exact: true })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Anders", exact: true })).toBeChecked();
-  await page.screenshot({ path: testInfo.outputPath("choose-390.png") });
-  const sleep = page.getByRole("checkbox", { name: "Slaap of rust" });
-  await sleep.focus();
-  await sleep.press("Space");
-  await expect(sleep).toBeChecked();
-
-  await page.getByRole("button", { name: "Eigen doel toevoegen" }).click();
-  const name = page.getByRole("textbox", { name: "Naam van je doel" });
-  await name.fill(" sport ");
-  await name.press("Enter");
-  await expect(page.getByRole("alert")).toHaveText("Dit doel bestaat al.");
-  await name.fill("Gitaar oefenen");
-  await name.press("Enter");
-  await expect(page.getByRole("checkbox", { name: "Gitaar oefenen" })).toBeChecked();
-  await page.getByRole("button", { name: "Doelen opslaan (4)" }).click();
-  await page.reload();
-  await page.getByRole("button", { name: "Gitaar oefenen aanpassen" }).click();
-  await name.fill("Muziek maken");
-  await name.press("Enter");
-  const custom = page.getByRole("checkbox", { name: "Muziek maken" });
-  await expect(custom).toBeChecked();
-  await custom.uncheck();
-  await page.getByRole("button", { name: "Doelen opslaan (3)" }).click();
-  await page.reload();
-  await expect(custom).not.toBeChecked();
-  await expect(sleep).toBeChecked();
-  await page.setViewportSize({ width: 320, height: 600 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-});
-
 test("Kennis opens a full-screen mobile reader and restores focus and scroll", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 480 });
   await page.goto("/kennis");

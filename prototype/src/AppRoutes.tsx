@@ -3,11 +3,12 @@ import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-r
 import { APP_TABS, AppTabs } from "./components/AppTabs";
 import { CheckBehavior, CheckFlow, CheckHabits, CheckReflect } from "./components/CheckFlow";
 import { CheckScreen } from "./components/CheckScreens";
+import { ChooseActivityScreen, ChooseFlow, ChooseOverview, ChooseThemeScreen } from "./components/ChooseScreens";
 import { DayIntroduction, DayOverview, DayQuestionScreen } from "./components/DayAssessmentScreens";
 import { DayChallengeSetup, DayChooseHabit } from "./components/DayChallengeScreens";
 import { NameEntry } from "./components/NameEntry";
 import { MethodScreen, Onboarding, WelcomeScreen, WorkPage } from "./components/Onboarding";
-import { ChallengeDetail, ChallengeScreen, ChangeScreen, ChooseScreen, SettingsScreen } from "./components/WellbeingScreens";
+import { ChallengeDetail, ChallengeScreen, ChangeScreen, SettingsScreen } from "./components/WellbeingScreens";
 import { FITPHONE_STEPS } from "./lib/fitphone-steps";
 import {
   CHALLENGE_DETAIL_PATH,
@@ -34,7 +35,6 @@ import { hasCompletedOnboarding } from "./lib/onboarding-profile";
 
 const stepScreens = {
   [CHECK_PATH]: CheckScreen,
-  [CHOOSE_PATH]: ChooseScreen,
   [CHALLENGE_PATH]: ChallengeScreen,
   [CHANGE_PATH]: ChangeScreen,
 };
@@ -85,9 +85,16 @@ export function AppRoutes() {
       </Route>
       <Route element={<Onboarding variant="work" />}>
         {FITPHONE_STEPS.map(({ href, title }) => {
+          if (href === CHOOSE_PATH) return null;
           const Screen = stepScreens[href];
           return <Route key={href} path={href} element={<WorkPage title={title}><Screen /></WorkPage>} />;
         })}
+        <Route path={CHOOSE_PATH} element={<ChooseFlow />}>
+          <Route index element={<ChooseOverview />} />
+          <Route path="themas/:categoryId" element={<ChooseThemeScreen />} />
+          <Route path="themas/:categoryId/:activityId/:questionId?" element={<ChooseActivityScreen />} />
+          <Route path="doelen/:goalId/:questionId?" element={<ChooseActivityScreen />} />
+        </Route>
         <Route path={METHOD_PATH} element={<MethodScreen />} />
         <Route path={INTRO_VIDEO_PATH} element={
           <WorkPage title="Introductievideo"><p>De introductievideo is nog niet beschikbaar.</p></WorkPage>

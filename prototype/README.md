@@ -24,7 +24,8 @@ Open http://localhost:5173 to start. After onboarding, this address opens Home. 
 
 ## Choose and Kennis
 
-- Both screens use [`TopicCard`](src/components/TopicCard.tsx) and the theme tokens in [`topics.css`](src/topics.css). Choose stores custom goal names alongside existing goal selections in this browser.
+- Both screens use [`TopicCard`](src/components/TopicCard.tsx) and the theme tokens in [`topics.css`](src/topics.css). Edit the predefined Choose themes, activities and questions in [`personal-goals.ts`](src/lib/personal-goals.ts).
+- Choose saves each activity and its answers in the existing local wellbeing store. Earlier goals remain visible and removable. The Gewoonte doorbreken action opens the existing 24-hour clock flow.
 - Kennis opens a full-screen reader on small screens and a modal on larger screens. [`knowledge-topics.ts`](src/lib/knowledge-topics.ts) contains the labelled demonstration articles and the public Fitphone website fallback. Set `SHOW_PRACTICAL_TOOLS` to `true` to restore the three practical topics to the overview.
 
 ## Tests
