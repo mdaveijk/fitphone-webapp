@@ -61,13 +61,18 @@ test("the header theme toggle follows the system until a choice is saved", async
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the centred theme toggle stays in view on a scrolling screen", async ({ page }) => {
+test("the theme toggle stays at the right edge on a scrolling screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/choose");
   const header = page.getByRole("banner");
-  await expect(header.getByRole("link", { name: "Fitphone" })).toBeVisible();
+  const brand = header.getByRole("link", { name: "Fitphone" });
   const toggle = header.getByRole("button", { name: "Donkere modus" });
   await expect(toggle).toBeInViewport();
+  const headerBounds = await header.boundingBox();
+  const brandBounds = await brand.boundingBox();
+  const toggleBounds = await toggle.boundingBox();
+  expect(brandBounds!.x).toBeCloseTo(headerBounds!.x);
+  expect(toggleBounds!.x + toggleBounds!.width).toBeCloseTo(headerBounds!.x + headerBounds!.width);
 
   await page.evaluate(() => window.scrollTo(0, 250));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);

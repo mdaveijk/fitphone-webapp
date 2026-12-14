@@ -24,13 +24,11 @@ export function Onboarding({ variant }: { variant?: "name" | "work" }) {
               <Icon glyph={ChevronLeft} size="button" />
             </Link>
           )}
-          <div className="fitphone-branding">
-            <Link className="onboarding-brand" to={brandTo}>
-              <img src="/fitphone-logo.png" width="28" height="28" alt="" />
-              Fitphone
-            </Link>
-            <ThemeToggle />
-          </div>
+          <Link className="onboarding-brand" to={brandTo}>
+            <img src="/fitphone-logo.png" width="28" height="28" alt="" />
+            Fitphone
+          </Link>
+          <ThemeToggle />
         </header>
         <Outlet />
       </div>

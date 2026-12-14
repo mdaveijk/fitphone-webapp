@@ -119,14 +119,12 @@ export function AppTabs() {
     <div className="onboarding fitphone-app">
       <div className="onboarding-shell fitphone-shell">
         <header className="fitphone-topbar fitphone-header">
-          <div className="fitphone-branding">
-            <Link className="onboarding-brand" to={HOME_PATH}>
-              <img src="/fitphone-logo.png" width="32" height="32" alt="" />
-              Fitphone
-            </Link>
-            <ThemeToggle />
-          </div>
+          <Link className="onboarding-brand" to={HOME_PATH}>
+            <img src="/fitphone-logo.png" width="32" height="32" alt="" />
+            Fitphone
+          </Link>
           <Link className="settings-link" to={SETTINGS_PATH} aria-label="Instellingen"><Icon glyph={Settings} size="navigation" /></Link>
+          <ThemeToggle />
         </header>
         <main className="fitphone-content">
           <Outlet />
