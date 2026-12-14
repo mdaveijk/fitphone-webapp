@@ -80,14 +80,16 @@ test("the theme toggle stays at the right edge on a scrolling screen", async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("Home directs new users to Stappen and its optional guide", async ({ page }, testInfo) => {
+test("Home leads with the clock and the Stappen tab still offers its guide", async ({ page }, testInfo) => {
   await page.goto("/home");
   const nav = page.getByRole("navigation", { name: "Hoofdnavigatie" });
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { name: "Nog geen activiteit" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Jouw 24 uur" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Naar Stappen" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Vul je dagboek in" })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("home-390.png") });
 
-  await page.getByRole("link", { name: "Naar Stappen" }).click();
+  await nav.getByRole("link", { name: "Stappen" }).click();
   await expect(nav.getByRole("link", { name: "Stappen" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "Nieuw bij Fitphone?" })).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(4);
@@ -105,7 +107,12 @@ test("Home directs new users to Stappen and its optional guide", async ({ page }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(nav).toBeInViewport();
   await page.getByRole("link", { name: /^Change / }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Change", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Change", exact: true })).toBeVisible();
+  await page.getByLabel("Wat heb je geleerd?").fill("Een vaste plek helpt me.");
+  await page.getByRole("button", { name: "Reflectie opslaan" }).click();
+  await expect(page.getByRole("status")).toContainText("Je reflectie is opgeslagen");
+  await page.reload();
+  await expect(page.getByLabel("Wat heb je geleerd?")).toHaveValue("Een vaste plek helpt me.");
 });
 
 test("uses confirmed measurements for Home and hides the Stappen introduction", async ({ page }) => {
@@ -126,7 +133,6 @@ test("uses confirmed measurements for Home and hides the Stappen introduction", 
 
   await expect(page.getByRole("heading", { name: "Laatste meting" })).toBeVisible();
   await expect(page.getByText("2 u 15 min schermtijd")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Nog geen activiteit" })).toHaveCount(0);
   await page.getByRole("link", { name: "Stappen", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Nieuw bij Fitphone?" })).toHaveCount(0);
   await expect(page.getByRole("listitem")).toHaveCount(4);
@@ -191,7 +197,7 @@ test("Dagboek, Kennis and Instellingen use the shared app navigation", async ({ 
   await expect(page.getByText("Je naam, metingen en andere Fitphone-gegevens worden lokaal in deze browser opgeslagen.")).toBeVisible();
 });
 
-test("saves chosen goals, a challenge and a reflection", async ({ page }) => {
+test("saves chosen goals and a category challenge", async ({ page }) => {
   await page.goto("/stappen");
   const timeOrigin = await page.evaluate(() => performance.timeOrigin);
   await page.getByRole("link", { name: /^Choose / }).click();
@@ -205,13 +211,7 @@ test("saves chosen goals, a challenge and a reflection", async ({ page }) => {
   await page.getByRole("button", { name: "Start challenge" }).click();
   await expect(page).toHaveURL(/\/challenge\?van=stappen$/);
   await expect(page.getByText("Challenge loopt")).toBeVisible();
-  await page.getByRole("link", { name: "Terug naar stappen" }).click();
-  await page.getByRole("link", { name: /^Change / }).click();
-  await expect(page.getByText("Leg je telefoon uit het zicht")).toBeVisible();
-  await page.getByLabel("Wat heb je geleerd?").fill("Een vaste plek helpt me.");
-  await page.getByRole("button", { name: "Reflectie opslaan" }).click();
-  await expect(page.getByRole("status")).toContainText("Je reflectie is opgeslagen");
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
   await page.reload();
-  await expect(page.getByLabel("Wat heb je geleerd?")).toHaveValue("Een vaste plek helpt me.");
+  await expect(page.getByText("Leg je telefoon uit het zicht")).toBeVisible();
 });

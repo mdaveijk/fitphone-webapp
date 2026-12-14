@@ -25,14 +25,17 @@ import {
   Smartphone,
   Sprout,
   Sunrise,
+  Target,
   Users,
   type LucideIcon,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { CHALLENGE_DETAIL_PATH, CHALLENGE_PATH, METHOD_PATH, NAME_PATH, getStepsSuffix } from "../lib/navigation";
+import { CHALLENGE_DETAIL_PATH, CHALLENGE_PATH, DAY_CHOOSE_PATH, METHOD_PATH, NAME_PATH, getStepsSuffix } from "../lib/navigation";
 import { localDate } from "../lib/validation";
 import { challengeCategories, getWellbeing, goals, saveWellbeing, type JournalEntry, type Reflection } from "../lib/wellbeing";
+import { DayChallengeCard, changeHabitDescription, changeHabitTitle } from "./DayChallengeScreens";
+import { useDaySuffix } from "./DayHabitControls";
 import { Icon } from "./Icon";
 import { TopicCard, type TopicTheme } from "./TopicCard";
 
@@ -77,6 +80,7 @@ const challengeIcons: Record<(typeof challengeCategories)[number]["id"], LucideI
 };
 
 export function ChooseScreen() {
+  const daySuffix = useDaySuffix();
   const [draft, setDraft] = useState(() => {
     const saved = getWellbeing();
     const selected = [...new Set(saved.goals ?? [])];
@@ -123,6 +127,7 @@ export function ChooseScreen() {
 
   return (
     <div className="choose-topics">
+      <TopicCard title={changeHabitTitle} description={changeHabitDescription} icon={Target} theme="peach" variant="navigation" to={`${DAY_CHOOSE_PATH}${daySuffix}`} />
       <div className="topic-intro">
         <h2>Waar wil jij je aandacht aan besteden?</h2>
         <p>Persoonlijke doelen helpen je om gefocust te blijven op wat voor jou echt belangrijk is. Ze geven betekenis aan je uitdagingen en maken het makkelijker om deze te voltooien.</p>
@@ -166,12 +171,14 @@ export function ChooseScreen() {
 }
 
 export function ChallengeScreen() {
-  const [active, setActive] = useState(() => getWellbeing().challenge);
+  const [wellbeing] = useState(getWellbeing);
+  const [active, setActive] = useState(wellbeing.challenge);
   const [search] = useSearchParams();
   const suffix = getStepsSuffix(search);
   const { save, feedback } = useSaveFeedback();
   return (
     <>
+      <DayChallengeCard data={wellbeing.dayHabits ?? {}} />
       <section className="work-panel fitphone-card">
         <h2>Mijn challenges</h2>
         {active ? (
@@ -183,7 +190,7 @@ export function ChallengeScreen() {
               setActive(null);
             }, "Challenge verwijderd.")}>Verwijder challenge</button>
           </>
-        ) : <p>Je hebt nog geen challenge gekozen.</p>}
+        ) : <p>Je hebt nog geen challenge uit de onderstaande categorieën gekozen.</p>}
         {feedback}
       </section>
       <section className="feature-list">
@@ -293,7 +300,7 @@ export function SettingsScreen() {
   return (
     <div className="feature-list">
       <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={ShieldCheck} /> Privacy</span></summary><p>Je naam, metingen en andere Fitphone-gegevens worden lokaal in deze browser opgeslagen.</p></details>
-      <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={CircleHelp} /> Hulp</span></summary><p>Bekijk de uitleg van de vier Fitphone-stappen.</p><Link to={METHOD_PATH}>Hoe werkt het?</Link></details>
+      <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={CircleHelp} /> Hulp</span></summary><p>Bekijk de uitleg van de Fitphone-stappen.</p><Link to={METHOD_PATH}>Hoe werkt het?</Link></details>
       <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={Info} /> Over Fitphone</span></summary><p>Fitphone helpt je om bewuster met je smartphone om te gaan.</p></details>
       <Link className="onboarding-action onboarding-secondary" to={NAME_PATH}>Naam aanpassen</Link>
     </div>

@@ -1,3 +1,5 @@
+import { isDayHabits, type DayHabits } from "./day-habits";
+
 export const goals = ["Studie", "Werk", "Hobby", "Sport", "Lezen", "Vrienden en familie", "Huishoudelijke taken", "Persoonlijke ontwikkeling", "Slaap of rust", "Anders"] as const;
 
 export const challengeCategories = [
@@ -17,9 +19,10 @@ type Wellbeing = {
   challenge?: { action: string; endsAt: number } | null;
   journal?: Record<string, JournalEntry>;
   reflections?: Record<string, Reflection>;
+  dayHabits?: DayHabits;
 };
 
-const KEY = "fitphone.wellbeing.v1";
+export const WELLBEING_KEY = "fitphone.wellbeing.v1";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -27,10 +30,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isWellbeing(value: unknown): value is Wellbeing {
   if (!isRecord(value)) return false;
-  const { goals, customGoals, challenge, journal, reflections } = value;
+  const { goals, customGoals, challenge, journal, reflections, dayHabits } = value;
   return (goals === undefined || (Array.isArray(goals) && goals.every((goal) => typeof goal === "string")))
     && (customGoals === undefined || (Array.isArray(customGoals) && customGoals.every((goal) => typeof goal === "string")))
     && (challenge == null || (isRecord(challenge) && typeof challenge.action === "string" && typeof challenge.endsAt === "number"))
+    && (dayHabits === undefined || isDayHabits(dayHabits))
     && (journal === undefined || (isRecord(journal) && Object.values(journal).every((entry) => isRecord(entry))))
     && (reflections === undefined || (isRecord(reflections) && Object.values(reflections).every((entry) =>
       isRecord(entry) && [entry.learned, entry.helped, entry.next].every((field) => typeof field === "string"),
@@ -38,7 +42,7 @@ function isWellbeing(value: unknown): value is Wellbeing {
 }
 
 function readWellbeing(): Wellbeing {
-  const raw = localStorage.getItem(KEY);
+  const raw = localStorage.getItem(WELLBEING_KEY);
   if (raw === null) return {};
   const data: unknown = JSON.parse(raw);
   if (!isWellbeing(data)) {
@@ -53,5 +57,7 @@ export function getWellbeing(): Wellbeing {
 
 export function saveWellbeing(update: (current: Wellbeing) => Partial<Wellbeing>) {
   const current = readWellbeing();
-  localStorage.setItem(KEY, JSON.stringify({ ...current, ...update(current) }));
+  const saved = { ...current, ...update(current) };
+  localStorage.setItem(WELLBEING_KEY, JSON.stringify(saved));
+  return saved;
 }

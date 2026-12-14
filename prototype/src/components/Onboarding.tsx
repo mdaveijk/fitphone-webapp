@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, Outlet, useMatch, useSearchParams } from "react-router";
 import { FITPHONE_STEPS } from "../lib/fitphone-steps";
@@ -13,7 +13,7 @@ export function Onboarding({ variant }: { variant?: "name" | "work" }) {
   const [params] = useSearchParams();
   const isSettings = useMatch(SETTINGS_PATH) !== null;
   const fromSteps = getStepsSuffix(params) !== "";
-  const brandTo = fromSteps || isSettings ? HOME_PATH : WELCOME_PATH;
+  const brandTo = fromSteps || isSettings || params.get("van") === "home" ? HOME_PATH : WELCOME_PATH;
 
   return (
     <div className={variant ? `onboarding onboarding-${variant}` : "onboarding"}>
@@ -57,26 +57,37 @@ export function WelcomeScreen() {
 export function WorkPage({
   title,
   back,
+  section,
   children,
 }: {
   title: string;
-  back?: { to: string; label: string; keepStepsSource?: boolean };
+  back?: { label: string } & ({ to: string; keepStepsSource?: boolean } | { onClick: () => void });
+  section?: { label: string; icon: LucideIcon };
   children: ReactNode;
 }) {
   const [params] = useSearchParams();
   const suffix = getStepsSuffix(params);
-  const defaultBack = suffix
+  const defaultBack: { to: string; label: string; keepStepsSource?: boolean } = suffix
     ? { to: STEPS_PATH, label: "Terug naar stappen" }
-    : { to: WELCOME_PATH, label: "Terug naar welkom" };
-  const { to, label } = back ?? defaultBack;
+    : params.get("van") === "home"
+      ? { to: HOME_PATH, label: "Terug naar Home" }
+      : { to: WELCOME_PATH, label: "Terug naar welkom" };
+  const destination = back ?? defaultBack;
 
   return (
     <main className="onboarding-main onboarding-detail">
       <title>{`${title} · Fitphone`}</title>
-      <div className="work-heading">
-        <Link className="work-back" to={back?.keepStepsSource ? `${to}${suffix}` : to} aria-label={label}>
-          <Icon glyph={ChevronLeft} size="button" />
-        </Link>
+      <div className="work-heading" data-section={section?.label}>
+        {"onClick" in destination ? (
+          <button type="button" className="work-back" onClick={destination.onClick} aria-label={destination.label}>
+            <Icon glyph={ChevronLeft} size="button" />
+          </button>
+        ) : (
+          <Link className="work-back" to={destination.keepStepsSource ? `${destination.to}${suffix}` : destination.to} aria-label={destination.label}>
+            <Icon glyph={ChevronLeft} size="button" />
+          </Link>
+        )}
+        {section && <span className="work-section with-inline-icon"><Icon glyph={section.icon} size="button" />{section.label}</span>}
         <h1 className="onboarding-title">{title}</h1>
       </div>
       {children}

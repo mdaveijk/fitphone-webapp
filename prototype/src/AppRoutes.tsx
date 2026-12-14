@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
 import { APP_TABS, AppTabs } from "./components/AppTabs";
 import { CheckScreen, MeasurementEntry } from "./components/CheckScreens";
+import { DayIntroduction, DayOverview, DayQuestionScreen } from "./components/DayAssessmentScreens";
+import { DayChallengeSetup, DayChooseHabit } from "./components/DayChallengeScreens";
 import { NameEntry } from "./components/NameEntry";
 import { MethodScreen, Onboarding, WelcomeScreen, WorkPage } from "./components/Onboarding";
 import { ChallengeDetail, ChallengeScreen, ChangeScreen, ChooseScreen, SettingsScreen } from "./components/WellbeingScreens";
@@ -12,6 +14,11 @@ import {
   CHANGE_PATH,
   CHECK_PATH,
   CHOOSE_PATH,
+  DAY_CHOOSE_PATH,
+  DAY_INTRO_PATH,
+  DAY_OVERVIEW_PATH,
+  DAY_QUESTIONS_PATH,
+  DAY_SETUP_PATH,
   ENTRY_PATH,
   HOME_PATH,
   INTRO_VIDEO_PATH,
@@ -86,6 +93,11 @@ export function AppRoutes() {
             <MeasurementEntry />
           </WorkPage>
         } />
+        <Route path={DAY_INTRO_PATH} element={<DayIntroduction />} />
+        <Route path={DAY_QUESTIONS_PATH} element={<DayQuestionScreen />} />
+        <Route path={DAY_OVERVIEW_PATH} element={<DayOverview />} />
+        <Route path={DAY_CHOOSE_PATH} element={<DayChooseHabit />} />
+        <Route path={DAY_SETUP_PATH} element={<DayChallengeSetup />} />
         <Route path={CHALLENGE_DETAIL_PATH} element={
           <WorkPage title="24-uurschallenge" back={{ to: CHALLENGE_PATH, label: "Terug naar Challenge", keepStepsSource: true }}>
             <ChallengeDetail />

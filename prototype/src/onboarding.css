@@ -207,17 +207,12 @@
 
 .orbit-node {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: calc(50% + sin(var(--orbit-angle)) * var(--orbit-radius));
+  left: calc(50% + cos(var(--orbit-angle)) * var(--orbit-radius));
   width: var(--orbit-circle-size);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
 }
-
-.orbit-node:nth-child(1) { top: calc(50% - var(--orbit-radius)); }
-.orbit-node:nth-child(2) { left: calc(50% + var(--orbit-radius)); }
-.orbit-node:nth-child(3) { top: calc(50% + var(--orbit-radius)); }
-.orbit-node:nth-child(4) { left: calc(50% - var(--orbit-radius)); }
 
 .orbit-link {
   display: flex;

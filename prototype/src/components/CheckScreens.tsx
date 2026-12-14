@@ -1,7 +1,7 @@
-import { CircleHelp, Clock, Info, LayoutGrid, Plus, Smartphone } from "lucide-react";
+import { ChevronRight, CircleHelp, Clock, Info, LayoutGrid, Plus, Smartphone } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { CHECK_PATH, ENTRY_PATH, getStepsSuffix } from "../lib/navigation";
+import { CHECK_PATH, DAY_INTRO_PATH, ENTRY_PATH, getStepsSuffix } from "../lib/navigation";
 import { loadMeasurements, saveMeasurement } from "../lib/storage";
 import type { Measurement, MeasurementDraft, PickupMetric, Platform } from "../lib/types";
 import { localDate, toMeasurement, validateDraft } from "../lib/validation";
@@ -31,6 +31,11 @@ export function CheckScreen() {
 
   return (
     <>
+      <Link className="fitphone-card fitphone-step day-check-link" to={`${DAY_INTRO_PATH}${getStepsSuffix(params)}`}>
+        <span className="onboarding-step-icon"><Icon glyph={Clock} size="navigation" /></span>
+        <div><strong>24 uur challenge</strong><p>Ontdek je dagelijkse telefoongewoontes.</p></div>
+        <Icon glyph={ChevronRight} />
+      </Link>
       {selected && records ? (
         <>
           <label className="work-field">
