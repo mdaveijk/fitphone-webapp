@@ -1,16 +1,8 @@
+import { isPersonalChallenge, type PersonalChallenge } from "./challenges";
 import { isDayHabits, type DayHabits } from "./day-habits";
 import { isJournalEntry, type JournalEntry } from "./journal";
 import { getGoalActivity, goalStatement, isPersonalGoal, type GoalAnswers, type PersonalGoal } from "./personal-goals";
 import { isValidDate, localDate } from "./validation";
-
-export const challengeCategories = [
-  { id: "notifications", title: "Meldingen en onderbrekingen", action: "Zet niet-essentiële meldingen uit" },
-  { id: "appAccess", title: "Toegang tot apps beperken", action: "Verplaats je meest afleidende app van je beginscherm" },
-  { id: "habit", title: "Doorbreek de gewoonte", action: "Leg je telefoon uit het zicht" },
-  { id: "sleep", title: "Slaaproutine verbeteren", action: "Laad je telefoon buiten je slaapkamer op" },
-  { id: "morning", title: "Ochtendroutine verbeteren", action: "Begin je ochtend zonder je telefoon" },
-  { id: "together", title: "Challenge met elkaar", action: "Spreek met iemand een telefoonvrij moment af" },
-] as const;
 
 export type LegacyJournalEntry = { challenges?: number; mood?: number; screenUse?: number; goals?: number };
 export type Reflection = { learned: string; helped: string; next: string };
@@ -19,6 +11,7 @@ export type Wellbeing = {
   customGoals?: string[];
   personalGoals?: PersonalGoal[];
   challenge?: { action: string; endsAt: number } | null;
+  personalChallenges?: PersonalChallenge[];
   journal?: Record<string, LegacyJournalEntry>;
   dailyJournal?: Record<string, JournalEntry>;
   reflections?: Record<string, Reflection>;
@@ -26,6 +19,7 @@ export type Wellbeing = {
 };
 
 export const WELLBEING_KEY = "fitphone.wellbeing.v1";
+export const WELLBEING_CHANGE = "fitphone:wellbeing-change";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -33,11 +27,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isWellbeing(value: unknown): value is Wellbeing {
   if (!isRecord(value)) return false;
-  const { goals, customGoals, personalGoals, challenge, journal, dailyJournal, reflections, dayHabits } = value;
+  const { goals, customGoals, personalGoals, challenge, personalChallenges, journal, dailyJournal, reflections, dayHabits } = value;
   return (goals === undefined || (Array.isArray(goals) && goals.every((goal) => typeof goal === "string")))
     && (customGoals === undefined || (Array.isArray(customGoals) && customGoals.every((goal) => typeof goal === "string")))
     && (personalGoals === undefined || (Array.isArray(personalGoals) && personalGoals.every(isPersonalGoal)))
     && (challenge == null || (isRecord(challenge) && typeof challenge.action === "string" && typeof challenge.endsAt === "number"))
+    && (personalChallenges === undefined || (Array.isArray(personalChallenges) && personalChallenges.every(isPersonalChallenge)))
     && (dayHabits === undefined || isDayHabits(dayHabits))
     && (journal === undefined || (isRecord(journal) && Object.values(journal).every((entry) => isRecord(entry))))
     && (dailyJournal === undefined || (isRecord(dailyJournal) && Object.entries(dailyJournal).every(([date, entry]) =>
@@ -66,6 +61,7 @@ export function saveWellbeing(update: (current: Wellbeing) => Partial<Wellbeing>
   const current = readWellbeing();
   const saved = { ...current, ...update(current) };
   localStorage.setItem(WELLBEING_KEY, JSON.stringify(saved));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(WELLBEING_CHANGE));
   return saved;
 }
 

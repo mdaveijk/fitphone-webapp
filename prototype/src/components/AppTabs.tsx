@@ -1,16 +1,17 @@
 import { BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Footprints, House, LibraryBig, Settings } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
+import { challengeGoals, getChallenges, isActiveChallenge } from "../lib/challenge-store";
 import { FITPHONE_STEPS } from "../lib/fitphone-steps";
-import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH } from "../lib/navigation";
+import { CHALLENGE_PATH, FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH, challengeReviewPath, newChallengePath } from "../lib/navigation";
 import { readOnboardingName } from "../lib/onboarding-profile";
 import { loadMeasurements } from "../lib/storage";
 import { localDate } from "../lib/validation";
-import { getGoalSummaries, getWellbeing } from "../lib/wellbeing";
 import { DayHabitsHomeCard } from "./DayHabitsHomeCard";
 import { Icon } from "./Icon";
 import { JournalScreen } from "./JournalScreen";
 import { formatDuration } from "./Overview";
 import { KnowledgeScreen } from "./KnowledgeScreen";
+import { useWellbeing } from "./useWellbeing";
 
 export const APP_TABS = [
   { href: HOME_PATH, label: "Home", icon: House, Screen: Home },
@@ -31,16 +32,35 @@ function Home() {
   const activity = readActivity();
   const name = readOnboardingName();
   const latest = activity?.[0];
-  const wellbeing = getWellbeing();
-  const goals = getGoalSummaries(wellbeing);
+  const wellbeing = useWellbeing();
+  const goals = challengeGoals(wellbeing);
+  const challenges = getChallenges(wellbeing).filter((record) => isActiveChallenge(record));
   const journalComplete = wellbeing.dailyJournal?.[localDate()] !== undefined;
 
   return (
     <>
       <h1 className="fitphone-heading">{name ? `Welkom, ${name}!` : "Welkom terug"}</h1>
       <DayHabitsHomeCard />
-      {goals.length > 0 && <section className="work-panel fitphone-card"><h2>Jouw doelen</h2><p>{goals.join(" · ")}</p></section>}
-      {wellbeing.challenge && <section className="work-panel fitphone-card"><h2>Jouw challenge</h2><p>{wellbeing.challenge.action}</p></section>}
+      {goals.length > 0 && <section className="work-panel fitphone-card">
+        <h2>Jouw doelen</h2>
+        <ul className="challenge-list challenge-related">
+          {goals.map((goal) => <li key={goal.id}>
+            <p>{goal.label}</p>
+            <Link to={newChallengePath("?van=home", { goalId: goal.id })}
+              aria-label={`Kies een challenge voor dit doel: ${goal.label}`}>Kies een challenge bij dit doel</Link>
+          </li>)}
+        </ul>
+      </section>}
+      {challenges.length > 0 && <section className="work-panel fitphone-card">
+        <h2>Mijn challenges</h2>
+        <ul className="challenge-list challenge-related">
+          {challenges.slice(0, 3).map((record) => <li key={record.id}>
+            <Link to={challengeReviewPath(record.id, "?van=home")}>{record.title}</Link>
+            <p>{record.commitments[0]}</p>
+          </li>)}
+        </ul>
+        <Link className="work-text-button" to={`${CHALLENGE_PATH}?van=home`}>Naar mijn challenges</Link>
+      </section>}
       {(latest || !activity) && (
         <section className="fitphone-card home-activity">
           <span className="onboarding-step-icon"><Icon glyph={ChartNoAxesColumn} size="category" /></span>
@@ -68,8 +88,8 @@ function Home() {
 
 function Steps() {
   const activity = readActivity();
-  const wellbeing = getWellbeing();
-  const hasOtherActivity = wellbeing.goals?.length || wellbeing.personalGoals?.length || wellbeing.challenge || wellbeing.dayHabits?.assessment
+  const wellbeing = useWellbeing();
+  const hasOtherActivity = wellbeing.goals?.length || wellbeing.personalGoals?.length || getChallenges(wellbeing).length || wellbeing.dayHabits?.assessment
     || Object.keys(wellbeing.journal ?? {}).length || Object.keys(wellbeing.dailyJournal ?? {}).length || Object.keys(wellbeing.reflections ?? {}).length;
   const showIntro = activity?.length === 0 && !hasOtherActivity;
 

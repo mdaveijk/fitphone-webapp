@@ -1,11 +1,10 @@
-import { Check, Plus } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import { formatJournalDate, isJournalEntry, journalQuestions, type JournalEntry } from "../lib/journal";
 import { localDate } from "../lib/validation";
 import { getWellbeing, saveJournalEntry } from "../lib/wellbeing";
-import { Icon } from "./Icon";
 import { JournalOverview } from "./JournalOverview";
 import { SatisfactionScale } from "./SatisfactionScale";
+import { SuccessArt } from "./SuccessArt";
 
 type CalendarDraft = { mode: "create" | "edit"; answers: Partial<JournalEntry> };
 
@@ -13,12 +12,7 @@ function JournalSuccess({ heading, onDone }: { heading: Ref<HTMLHeadingElement>;
   return (
     <section className="journal-screen journal-success">
       <div className="journal-success-content">
-        <div className="journal-success-art" aria-hidden="true">
-          <span className="journal-success-ring journal-success-outer" />
-          <span className="journal-success-ring journal-success-inner" />
-          <span className="journal-success-ring journal-success-check"><Icon glyph={Check} size="featured" /></span>
-          {Array.from({ length: 5 }, (_, index) => <span className="journal-sparkle" key={index}><Icon glyph={Plus} size="navigation" /></span>)}
-        </div>
+        <SuccessArt />
         <h1 className="fitphone-heading journal-title" tabIndex={-1} ref={heading} aria-describedby="journal-saved">Een moment voor jezelf.</h1>
         <p>Goed dat je vandaag even hebt stilgestaan bij je smartphonegebruik.</p>
         <p id="journal-saved">Je reflectie is opgeslagen.</p>

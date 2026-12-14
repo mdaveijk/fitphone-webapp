@@ -102,10 +102,17 @@ test("chooses multiple sport goals, keeps drafts on Back, and saves, edits and r
 
   await page.getByRole("link", { name: "Verder naar Challenge" }).click();
   await expect(page).toHaveURL(/\/challenge\?van=stappen$/);
-  await expect(page.getByText("Challenge loopt")).toHaveCount(0);
-  await page.getByRole("link", { name: "Meldingen en onderbrekingen" }).click();
+  await expect(page.getByRole("heading", { name: "Mijn challenges" })).toHaveCount(0);
+  const settings = page.getByRole("link", { name: /^Instellingen aanpassen/ });
+  await expect(settings).toBeVisible();
+  await settings.click();
+  await page.getByRole("radio", { name: "Niet gebonden aan een moment" }).check();
+  await page.getByRole("button", { name: "Volgende" }).click();
+  await page.getByRole("radio", { name: "Ik schakel mijn meldingen uit", exact: true }).check();
+  await page.getByRole("button", { name: "Volgende" }).click();
   const summary = "Ik wil elke dag 15 minuten fitnessen.";
-  await expect(page.getByText(summary)).toBeVisible();
+  await expect(page.getByRole("radio", { name: summary })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Geen doel koppelen" })).toBeChecked();
   await page.goto("/home");
   await expect(page.getByText(summary)).toBeVisible();
   await page.goto("/change");

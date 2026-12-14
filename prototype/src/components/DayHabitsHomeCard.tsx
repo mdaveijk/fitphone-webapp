@@ -1,18 +1,20 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
-import { dayHabits, dayStrategies, getAnswerCounts, getChallengeAction, isAssessmentComplete, updateHabitAnswer, type DayHabit } from "../lib/day-habits";
-import { DAY_INTRO_PATH, DAY_OVERVIEW_PATH, DAY_QUESTIONS_PATH } from "../lib/navigation";
+import { Link, useNavigate } from "react-router";
+import { activeChallengeMoments, getChallenges, isActiveChallenge } from "../lib/challenge-store";
+import { dayHabits, getAnswerCounts, isAssessmentComplete, updateHabitAnswer, type DayHabit } from "../lib/day-habits";
+import { DAY_INTRO_PATH, DAY_OVERVIEW_PATH, DAY_QUESTIONS_PATH, challengeReviewPath, newChallengePath } from "../lib/navigation";
 import { DayClockLegend, DayHabitClock, type DayClockStatus } from "./DayHabitClock";
 import { HabitAnswerButtons, useDayHabits } from "./DayHabitControls";
 import { Icon } from "./Icon";
 
 export function DayHabitsHomeCard() {
   const navigate = useNavigate();
-  const { data, save, feedback } = useDayHabits();
+  const { data, wellbeing, save, feedback } = useDayHabits();
   const [moment, setMoment] = useState<DayHabit>();
   const answers = data.assessment?.answers;
-  const highlighted = dayHabits.filter(({ id }) => data.active?.[id]).map(({ id }) => id);
+  const records = getChallenges(wellbeing).filter((record) => isActiveChallenge(record));
+  const highlighted = activeChallengeMoments(records);
   const { yes, no, answered } = getAnswerCounts(answers);
   const allAnswered = answered === dayHabits.length;
   const label = allAnswered ? "Bekijk jouw dag" : answered ? "Ga verder" : "Ontdek jouw dag";
@@ -48,19 +50,7 @@ export function DayHabitsHomeCard() {
     }
   }
 
-  function updateStrategy(habit: DayHabit, value: string) {
-    const strategy = dayStrategies.find(({ id }) => id === value);
-    save((current) => {
-      const active = { ...current.active };
-      const selection = { ...current.selection };
-      if (strategy) active[habit.id] = { strategy: strategy.id, startedAt: active[habit.id]?.startedAt ?? Date.now() };
-      else delete active[habit.id];
-      delete selection[habit.id];
-      return { ...current, active, selection };
-    });
-  }
-
-  const strategy = moment && data.active?.[moment.id]?.strategy;
+  const commitments = records.filter((record) => record.situation === moment?.id);
   return (
     <section className="fitphone-card day-dashboard" aria-labelledby="day-dashboard-title">
       <header className="day-dashboard-copy">
@@ -77,7 +67,7 @@ export function DayHabitsHomeCard() {
         centre={{ value: `${answered} / ${dayHabits.length}`, label: "Ingevuld" }}
       />
       <button type="button" className="onboarding-action onboarding-primary day-dashboard-action" onClick={openDay}>{label}</button>
-      {answered > 0 && <DayClockLegend statuses={statuses} highlighted={highlighted.length ? "active" : undefined} />}
+      {(answered > 0 || highlighted.length > 0) && <DayClockLegend statuses={statuses} highlighted={highlighted.length ? "active" : undefined} />}
       {!moment && feedback}
       {moment && (
         <DayMomentDialog
@@ -86,16 +76,19 @@ export function DayHabitsHomeCard() {
           onAnswer={(value) => save((current) => updateHabitAnswer(current, moment.id, value, "clock"))}
           onClose={() => setMoment(undefined)}
         >
-          {(answers?.[moment.id] === false || strategy) && (
-            <label className="work-field">
-              Aanpak voor dit moment
-              <select value={strategy ?? ""} onChange={(event) => updateStrategy(moment, event.target.value)}>
-                <option value="">Geen challenge</option>
-                {dayStrategies.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-              </select>
-            </label>
-          )}
-          {strategy && <p className="day-note">{getChallengeAction(moment, strategy)}</p>}
+          <section className="day-note challenge-clock-summary" aria-label="Challenges voor dit moment">
+            {commitments.length ? (
+              <ul className="challenge-list challenge-related">
+                {commitments.map((record) => <li key={record.id}>
+                  <Link to={challengeReviewPath(record.id, "?van=home")}>{record.title}</Link>
+                  <p>{record.commitments[0]}</p>
+                </li>)}
+              </ul>
+            ) : <p>Wil je op dit moment iets veranderen aan je smartphonegebruik?</p>}
+            <Link className="onboarding-action onboarding-primary" to={newChallengePath("?van=home", { situation: moment.id })}>
+              {commitments.length ? "Nog een challenge kiezen" : "Kies een challenge"}
+            </Link>
+          </section>
           {feedback}
         </DayMomentDialog>
       )}
@@ -136,7 +129,7 @@ function DayMomentDialog({
         <h3 id="day-moment-question">{moment.question}</h3>
         <HabitAnswerButtons value={answer} onAnswer={onAnswer} labelledBy="day-moment-question" />
         {children}
-        <button type="button" className="onboarding-action onboarding-primary" onClick={close}>Klaar</button>
+        <button type="button" className="onboarding-action onboarding-secondary" onClick={close}>Klaar</button>
       </div>
     </dialog>
   );

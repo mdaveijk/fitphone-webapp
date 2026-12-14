@@ -327,7 +327,7 @@ test("Dagboek, Kennis and Instellingen use the shared app navigation", async ({ 
   await expect(page.getByText("Je naam, metingen en andere Fitphone-gegevens worden lokaal in deze browser opgeslagen.")).toBeVisible();
 });
 
-test("saves chosen goals and a category challenge", async ({ page }) => {
+test("starts a challenge from an actual saved Choose goal", async ({ page }) => {
   await page.goto("/stappen");
   const timeOrigin = await page.evaluate(() => performance.timeOrigin);
   await page.getByRole("link", { name: /^Choose / }).click();
@@ -337,15 +337,20 @@ test("saves chosen goals and a category challenge", async ({ page }) => {
   await page.getByRole("radio", { name: "30 minuten", exact: true }).check();
   await page.getByRole("button", { name: "Doel opslaan", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Je doel is opgeslagen");
-  await page.getByRole("link", { name: "Terug naar stappen" }).click();
-  await page.getByRole("link", { name: /^Challenge / }).click();
-  await page.getByRole("link", { name: "Doorbreek de gewoonte" }).click();
-  await expect(page).toHaveURL(/\/challenge\/24-uur\?van=stappen&categorie=2$/);
-  await expect(page.getByText("Ik wil 3 dagen per week 30 minuten huiswerk maken.")).toBeVisible();
-  await page.getByRole("button", { name: "Start challenge" }).click();
+  await page.getByRole("region", { name: "Mijn doelen" }).getByRole("link", { name: /^Huiswerk maken/ }).click();
+  await page.getByRole("link", { name: "Kies een challenge bij dit doel" }).click();
+  await expect(page.getByRole("heading", { name: "Maak het concreet." })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Ik schakel mijn meldingen uit" })).toBeChecked();
+  await page.getByRole("button", { name: "Volgende" }).click();
+  await expect(page.getByRole("radio", { name: "Ik wil 3 dagen per week 30 minuten huiswerk maken." })).toBeChecked();
+  await page.getByRole("checkbox", { name: "Ik leg mijn telefoon weg tijdens het studeren of werken." }).check();
+  await page.getByRole("button", { name: "Challenge aangaan" }).click();
+  await expect(page.getByRole("heading", { name: "Een stap in de goede richting." })).toBeVisible();
+  await page.getByRole("link", { name: "Naar mijn challenges" }).click();
   await expect(page).toHaveURL(/\/challenge\?van=stappen$/);
-  await expect(page.getByText("Challenge loopt")).toBeVisible();
+  await expect(page.getByText("1 actief")).toBeVisible();
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
   await page.reload();
-  await expect(page.getByText("Leg je telefoon uit het zicht")).toBeVisible();
+  await expect(page.getByText("Mijn doel: Ik wil 3 dagen per week 30 minuten huiswerk maken.")).toBeVisible();
+  await expect(page.getByText("Ik leg mijn telefoon weg tijdens het studeren of werken.")).toBeVisible();
 });

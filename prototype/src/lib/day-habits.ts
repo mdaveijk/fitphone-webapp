@@ -36,14 +36,18 @@ export const dayHabits = [
 ] as const;
 
 export const dayStrategies = [
-  { id: "away", label: "Telefoon wegleggen", description: "Leg je telefoon fysiek weg op dit moment.", icon: Smartphone },
-  { id: "settings", label: "Instellingen aanpassen", description: "Zet meldingen uit of gebruik Niet storen.", icon: Settings },
-  { id: "together", label: "Samen iets doen", description: "Spreek samen een telefoonvrij moment af.", icon: Users },
+  { id: "away", label: "Telefoon wegleggen", description: "Creëer momenten zonder je telefoon.", icon: Smartphone },
+  { id: "settings", label: "Instellingen aanpassen", description: "Laat je telefoon voor jou werken.", icon: Settings },
+  { id: "together", label: "Samen aan de slag", description: "Werk samen aan gezondere gewoontes.", icon: Users },
 ] as const;
 
 export type DayHabit = (typeof dayHabits)[number];
 export type HabitId = DayHabit["id"];
 export type StrategyId = (typeof dayStrategies)[number]["id"];
+
+export function getStrategy(id?: string) {
+  return dayStrategies.find((strategy) => strategy.id === id);
+}
 type ByHabit<T> = Partial<Record<HabitId, T>>;
 export type HabitAnswers = ByHabit<boolean | null>;
 

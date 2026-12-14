@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Clock, Plus, Target } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
-import { CHALLENGE_PATH, CHOOSE_PATH, DAY_CHOOSE_PATH } from "../lib/navigation";
+import { CHALLENGE_PATH, CHOOSE_PATH, DAY_CHOOSE_PATH, chooseGoalPath, newChallengePath } from "../lib/navigation";
 import {
   getGoalActivity, goalStatement, goalThemes, hasGoalAnswer,
   type GoalActivity, type GoalAnswers, type GoalQuestion, type GoalTheme,
@@ -22,7 +22,6 @@ type ChooseContext = {
 
 const themePath = (categoryId: string) => `${CHOOSE_PATH}/themas/${categoryId}`;
 const activityPath = (categoryId: string, activityId: string) => `${themePath(categoryId)}/${activityId}`;
-const goalPath = (goalId: string) => `${CHOOSE_PATH}/doelen/${encodeURIComponent(goalId)}`;
 const storageError = "Opslaan is niet gelukt. Probeer het opnieuw.";
 
 export function ChooseFlow() {
@@ -102,7 +101,7 @@ export function ChooseOverview() {
                       icon={entry?.activity.icon ?? Target}
                       theme={entry?.theme.theme ?? "sand"}
                       decoration="none" layout="row" variant="navigation"
-                      to={`${goalPath(goal.id)}${suffix}`} state={{ chooseBack: overview }}
+                      to={`${chooseGoalPath(goal.id)}${suffix}`} state={{ chooseBack: overview }}
                     />
                   </li>
                 );
@@ -167,7 +166,7 @@ export function ChooseThemeScreen() {
           <ul className="topic-grid choose-activities">
             {theme.activities.map((activity) => {
               const goal = saved.find((goal) => goal.categoryId === theme.id && goal.activityId === activity.id);
-              const to = goal ? goalPath(goal.id) : activityPath(theme.id, activity.id);
+              const to = goal ? chooseGoalPath(goal.id) : activityPath(theme.id, activity.id);
               return (
                 <li key={activity.id}>
                   <TopicCard title={activity.label} icon={activity.icon} theme={theme.theme} decoration="none" layout="row"
@@ -230,11 +229,11 @@ function GoalQuestionScreen({ question, value, configPath, onSave }: {
   );
 }
 
-function GoalConfiguration({ theme, activity, answers, saved, basePath, back, onAnswer, onSave, onRemove }: {
+function GoalConfiguration({ theme, activity, answers, savedId, basePath, back, onAnswer, onSave, onRemove }: {
   theme: GoalTheme;
   activity: GoalActivity;
   answers: GoalAnswers;
-  saved: boolean;
+  savedId?: string;
   basePath: string;
   back: ReturnType<typeof useChooseBack>;
   onAnswer: (id: GoalQuestion["id"], value: number) => void;
@@ -286,9 +285,14 @@ function GoalConfiguration({ theme, activity, answers, saved, basePath, back, on
         </section>
         {error && <p role="alert" className="work-feedback">{storageError}</p>}
         <button className="onboarding-action onboarding-primary fitphone-cta" disabled={!canSave}>Doel opslaan</button>
-        {saved && <button type="button" className="work-text-button" onClick={() => {
-          if (window.confirm("Wil je dit doel verwijderen?")) persist(onRemove);
-        }}>Doel verwijderen</button>}
+        {savedId && <>
+          <Link className="onboarding-action onboarding-secondary fitphone-cta" to={newChallengePath(suffix, { goalId: savedId })}>
+            Kies een challenge bij dit doel
+          </Link>
+          <button type="button" className="work-text-button" onClick={() => {
+            if (window.confirm("Wil je dit doel verwijderen?")) persist(onRemove);
+          }}>Doel verwijderen</button>
+        </>}
       </form>
     </WorkPage>
   );
@@ -333,7 +337,7 @@ export function ChooseActivityScreen() {
   }
 
   const { theme, activity } = entry;
-  const basePath = goalId ? goalPath(goalId) : activityPath(theme.id, activity.id);
+  const basePath = goalId ? chooseGoalPath(goalId) : activityPath(theme.id, activity.id);
   const draftId = saved ? `saved:${saved.id}` : `new:${basePath}`;
   const answers = drafts[draftId] ?? saved?.answers ?? {};
   const question = activity.questions.find(({ slug }) => slug === questionId);
@@ -349,7 +353,7 @@ export function ChooseActivityScreen() {
   }
 
   return (
-    <GoalConfiguration key={draftId} theme={theme} activity={activity} answers={answers} saved={Boolean(saved)} basePath={basePath}
+    <GoalConfiguration key={draftId} theme={theme} activity={activity} answers={answers} savedId={saved?.id} basePath={basePath}
       back={back} onAnswer={updateAnswer} onSave={() => {
         savePersonalGoal(theme.id, activity.id, answers, saved?.id);
         finish("Je doel is opgeslagen.", draftId);
