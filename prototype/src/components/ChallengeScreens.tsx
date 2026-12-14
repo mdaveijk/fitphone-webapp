@@ -3,13 +3,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   challengeGoals, challengeSuggestion, getChallenges, isActiveChallenge, legacyChallengeStrategy,
-  removeChallenge, type ChallengeSummary,
+  removeChallenge, reportSettingApplied, type ChallengeSummary,
 } from "../lib/challenge-store";
 import { getSituation } from "../lib/challenges";
+import { getIntervention } from "../lib/interventions";
 import { CHALLENGE_PATH, HOME_PATH, WELCOME_PATH, STEPS_PATH, challengeReviewPath, newChallengePath } from "../lib/navigation";
 import { ChallengePage, ChallengeSummaryContent, StrategyChoices } from "./ChallengeParts";
 import { useDaySuffix } from "./DayHabitControls";
 import { Icon } from "./Icon";
+import { InterventionEducation } from "./InterventionDetails";
 import { SuccessArt } from "./SuccessArt";
 import { useWellbeing } from "./useWellbeing";
 
@@ -49,7 +51,9 @@ export function ChallengeScreen() {
   const data = useWellbeing();
   const suffix = useDaySuffix();
   const { state } = useLocation();
-  const [notice, setNotice] = useState(state?.removed ? "Je challenge is verwijderd." : "");
+  const [notice, setNotice] = useState(state?.removed ? "Je challenge is verwijderd."
+    : state?.interventionResponse === "practised" ? "Je hebt aangegeven dat je dit al doet."
+      : state?.interventionResponse === "dismissed" ? "Je hebt deze interventie overgeslagen." : "");
   const [error, setError] = useState(false);
   const noticeRef = useRef<HTMLParagraphElement>(null);
   const records = getChallenges(data);
@@ -138,12 +142,13 @@ export function ChallengeReview() {
   const { challengeId } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string>();
   const record = getChallenges(data).find(({ id }) => id === challengeId);
   const overview = `${CHALLENGE_PATH}${suffix}`;
   if (!record) return <Navigate to={overview} replace />;
   const goal = challengeGoals(data).find(({ id }) => id === record.goalId);
   const summary = <ChallengeSummaryContent {...record} goal={goal?.label} />;
+  const action = getIntervention(record.config?.actionId);
 
   if (state?.created) return (
     <ChallengePage title="Een stap in de goede richting." art={<SuccessArt />}>
@@ -165,7 +170,17 @@ export function ChallengeReview() {
       removeChallenge(record.id);
       navigate(overview, { replace: true, state: { removed: true } });
     } catch {
-      setError(true);
+      setError("Verwijderen is niet gelukt. Probeer het opnieuw.");
+    }
+  }
+
+  function reportApplied(applied: boolean) {
+    if (!record?.config) return;
+    try {
+      reportSettingApplied(record.id, record.config, applied);
+      setError(undefined);
+    } catch {
+      setError("Opslaan is niet gelukt. Probeer het opnieuw.");
     }
   }
 
@@ -176,7 +191,22 @@ export function ChallengeReview() {
         {summary}
         {record.endsAt !== undefined && <p className="challenge-muted">{isActiveChallenge(record) ? "24-uurschallenge loopt" : "De 24 uur zijn voorbij"}</p>}
       </section>
-      {error && <p className="work-feedback" role="alert">Verwijderen is niet gelukt. Probeer het opnieuw.</p>}
+      {action && (action.kind === "setting" || action.kind === "experiment") && (
+        <section className="challenge-flow">
+          {action.kind === "setting" && (
+            <div className="challenge-summary challenge-inset">
+              <p>Voer deze wijziging zelf uit op je telefoon.</p>
+              <p role="status">{record.settingAppliedAt === undefined
+                ? "Je hebt een voornemen opgeslagen." : "Je hebt aangegeven dat je de wijziging hebt uitgevoerd."}</p>
+              <button type="button" className="work-text-button" onClick={() => reportApplied(record.settingAppliedAt === undefined)}>
+                {record.settingAppliedAt === undefined ? "Ik heb de wijziging uitgevoerd" : "Bevestiging intrekken"}
+              </button>
+            </div>
+          )}
+          <InterventionEducation action={action} />
+        </section>
+      )}
+      {error && <p className="work-feedback" role="alert">{error}</p>}
       <Link className="onboarding-action onboarding-secondary" to={challengeReviewPath(record.id, suffix, true)}>Challenge bewerken</Link>
       <button type="button" className="work-text-button" onClick={remove}>Challenge verwijderen</button>
     </ChallengePage>

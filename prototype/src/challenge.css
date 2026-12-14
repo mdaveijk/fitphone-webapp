@@ -486,6 +486,55 @@
   text-decoration: underline;
 }
 
+.challenge-education {
+  border-top: 1px solid var(--onboarding-line);
+  padding-top: 0.35rem;
+}
+
+.challenge-education summary,
+.challenge-education a {
+  min-height: 44px;
+  padding-block: 0.55rem;
+  color: var(--onboarding-accent);
+}
+
+.challenge-education summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.challenge-education a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.challenge-caution {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--onboarding-ink);
+  background: var(--onboarding-card);
+}
+
+.challenge-caution svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--onboarding-accent);
+}
+
+.challenge-response-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.challenge-select select {
+  min-width: 0;
+  margin: 0;
+}
+
 @media (max-width: 18rem) {
   .challenge-moments {
     grid-template-columns: minmax(0, 1fr);

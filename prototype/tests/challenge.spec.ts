@@ -14,6 +14,8 @@ test("creates a challenge with no Check, Choose, timing or clock situation", asy
   await page.getByRole("radio", { name: "Niet gebonden aan een moment" }).check();
   await next.click();
   await page.getByRole("radio", { name: "Ik verwijder een afleidende app" }).check();
+  await expect(page.getByRole("combobox", { name: "Welke app?" }).locator('optgroup[label="Apps uit de catalogus"] option')
+    .filter({ hasText: "Instagram" })).toHaveCount(1);
   await expect(page.getByText("Geen vaste tijd")).toHaveCount(0);
   await next.click();
   await expect(page.getByRole("heading", { name: "Jouw challenge" })).toBeVisible();

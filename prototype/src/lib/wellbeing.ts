@@ -6,12 +6,14 @@ import { isValidDate, localDate } from "./validation";
 
 export type LegacyJournalEntry = { challenges?: number; mood?: number; screenUse?: number; goals?: number };
 export type Reflection = { learned: string; helped: string; next: string };
+export type InterventionResponse = "practised" | "dismissed";
 export type Wellbeing = {
   goals?: string[];
   customGoals?: string[];
   personalGoals?: PersonalGoal[];
   challenge?: { action: string; endsAt: number } | null;
   personalChallenges?: PersonalChallenge[];
+  interventionResponses?: Record<string, InterventionResponse>;
   journal?: Record<string, LegacyJournalEntry>;
   dailyJournal?: Record<string, JournalEntry>;
   reflections?: Record<string, Reflection>;
@@ -27,12 +29,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isWellbeing(value: unknown): value is Wellbeing {
   if (!isRecord(value)) return false;
-  const { goals, customGoals, personalGoals, challenge, personalChallenges, journal, dailyJournal, reflections, dayHabits } = value;
+  const { goals, customGoals, personalGoals, challenge, personalChallenges, interventionResponses, journal, dailyJournal, reflections, dayHabits } = value;
   return (goals === undefined || (Array.isArray(goals) && goals.every((goal) => typeof goal === "string")))
     && (customGoals === undefined || (Array.isArray(customGoals) && customGoals.every((goal) => typeof goal === "string")))
     && (personalGoals === undefined || (Array.isArray(personalGoals) && personalGoals.every(isPersonalGoal)))
     && (challenge == null || (isRecord(challenge) && typeof challenge.action === "string" && typeof challenge.endsAt === "number"))
     && (personalChallenges === undefined || (Array.isArray(personalChallenges) && personalChallenges.every(isPersonalChallenge)))
+    && (interventionResponses === undefined || (isRecord(interventionResponses) && Object.values(interventionResponses).every((response) =>
+      response === "practised" || response === "dismissed")))
     && (dayHabits === undefined || isDayHabits(dayHabits))
     && (journal === undefined || (isRecord(journal) && Object.values(journal).every((entry) => isRecord(entry))))
     && (dailyJournal === undefined || (isRecord(dailyJournal) && Object.entries(dailyJournal).every(([date, entry]) =>

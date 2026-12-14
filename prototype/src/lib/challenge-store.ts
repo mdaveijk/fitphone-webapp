@@ -1,7 +1,10 @@
-import { describeChallenge, getActions, isValidChallengeConfig, type ChallengeConfig, type SituationId } from "./challenges";
+import { describeChallenge, isCompatibleSituation, isValidChallengeConfig, type ChallengeConfig, type SituationId } from "./challenges";
+import { appNameKey, MAX_APP_NAME } from "./check";
 import { dayHabits, getChallengeAction, type HabitId, type StrategyId } from "./day-habits";
+import { getIntervention } from "./interventions";
 import { getGoalActivity, goalStatement } from "./personal-goals";
-import { getLegacyGoals, saveWellbeing, type Wellbeing } from "./wellbeing";
+import { loadMeasurements } from "./storage";
+import { getLegacyGoals, saveWellbeing, type InterventionResponse, type Wellbeing } from "./wellbeing";
 
 const legacyCategories = [
   { text: "Zet niet-essentiële meldingen uit", strategy: "settings" },
@@ -40,6 +43,7 @@ export type ChallengeSummary = {
   goalId?: string;
   config?: ChallengeConfig;
   originalAction?: string;
+  settingAppliedAt?: number;
   legacy?: "daily" | HabitId;
 };
 
@@ -88,6 +92,12 @@ function withoutLegacy(data: Wellbeing, legacy?: ChallengeSummary["legacy"]): Pa
   return { dayHabits: { ...data.dayHabits, active } };
 }
 
+function samePrimaryAction(previous: ChallengeConfig | undefined, config: ChallengeConfig) {
+  return previous?.actionId === config.actionId && previous.situation === config.situation
+    && previous.appName === config.appName && previous.dailyMinutes === config.dailyMinutes
+    && previous.timing === config.timing && previous.choiceId === config.choiceId;
+}
+
 export function saveChallenge(id: string, config: ChallengeConfig, options: { edit?: boolean; selectedMoment?: HabitId } = {}) {
   return saveWellbeing((data) => {
     const previous = getChallenges(data).find((record) => record.id === id);
@@ -107,7 +117,11 @@ export function saveChallenge(id: string, config: ChallengeConfig, options: { ed
       ...update,
       personalChallenges: [
         ...(data.personalChallenges ?? []).filter((entry) => entry.id !== id),
-        { ...config, id, goalId, originalAction, createdAt: previous?.createdAt ?? Date.now(), endsAt: previous?.endsAt, status: "active" },
+        {
+          ...config, id, goalId, originalAction, status: "active",
+          createdAt: previous?.createdAt ?? Date.now(), endsAt: previous?.endsAt,
+          settingAppliedAt: samePrimaryAction(previous?.config, config) ? previous?.settingAppliedAt : undefined,
+        },
       ],
     };
   });
@@ -123,20 +137,84 @@ export function removeChallenge(id: string) {
   });
 }
 
+export function reportSettingApplied(id: string, config: ChallengeConfig, applied: boolean) {
+  return saveWellbeing((data) => {
+    const record = data.personalChallenges?.find((challenge) => challenge.id === id);
+    if (!record || getIntervention(record.actionId)?.kind !== "setting" || !samePrimaryAction(record, config)) {
+      throw new Error("Deze instelling is niet meer beschikbaar.");
+    }
+    return {
+      personalChallenges: data.personalChallenges?.map((challenge) => challenge.id === id
+        ? { ...challenge, settingAppliedAt: applied ? challenge.settingAppliedAt ?? Date.now() : undefined } : challenge),
+    };
+  });
+}
+
+function responseKey(actionId: string, situation?: SituationId) {
+  return `${actionId}:${situation ?? "general"}`;
+}
+
+export function interventionResponse(data: Wellbeing, actionId: string, situation?: SituationId) {
+  const responses = data.interventionResponses;
+  const saved = responses?.[responseKey(actionId, situation)] ?? responses?.[responseKey(actionId)];
+  if (saved) return saved;
+  if (actionId === "put-away" && situation === "bedtime" && data.dayHabits?.assessment?.answers.bedtime === true) return "check";
+}
+
+export function saveInterventionResponse(actionId: string, situation: SituationId | undefined, response: InterventionResponse) {
+  const action = getIntervention(actionId);
+  if (!action || !isCompatibleSituation(action, situation)) throw new Error("Deze interventie is niet beschikbaar.");
+  return saveWellbeing((data) => ({
+    interventionResponses: { ...data.interventionResponses, [responseKey(actionId, situation)]: response },
+  }));
+}
+
+export function canSuggestIntervention(data: Wellbeing, active: readonly ChallengeSummary[], actionId: string, situation?: SituationId) {
+  const action = getIntervention(actionId);
+  return Boolean(action) && !interventionResponse(data, actionId, situation)
+    && !active.some((record) => record.situation === situation && (
+      record.config?.actionId === actionId || record.config?.extraActions.includes(actionId)
+      || (record.legacy && action && record.strategies.includes(action.strategy))
+    ));
+}
+
+export function recordedChallengeApps() {
+  try {
+    const names = new Map<string, string>();
+    for (const measurement of loadMeasurements()) {
+      for (const value of measurement.topApps ?? measurement.apps.map(({ name }) => name)) {
+        const name = value.trim();
+        const key = appNameKey(name);
+        if (key && name.length <= MAX_APP_NAME && !names.has(key)) names.set(key, name);
+        if (names.size >= 15) return Array.from(names.values());
+      }
+    }
+    return Array.from(names.values());
+  } catch {
+    return [];
+  }
+}
+
 export function challengeSuggestion(data: Wellbeing, active: readonly ChallengeSummary[]) {
-  const preferred = ["bedtime", "studying", "breakfast", "waking_up", "lunch", "dinner", "leisure", "sleeping"] as const;
-  const situation = preferred.find((id) => data.dayHabits?.assessment?.answers[id] === false
-    && !active.some((record) => record.situation === id));
-  if (!situation) return;
-  const strategy = situation === "studying" ? "settings" : "away";
-  const actionId = getActions(strategy, situation)[0].id;
-  return {
-    situation, strategy, actionId,
-    title: describeChallenge({ strategy, situation, actionId, extraActions: [] }).title,
-    description: situation === "bedtime"
-      ? "Je gaf in Check aan dat je je telefoon geen uur voor het slapengaan weglegt. Wil je hier iets in veranderen?"
-      : "Dit moment komt uit jouw Check. Wil je hier iets veranderen aan je smartphonegebruik?",
-  };
+  const preferred = [
+    ["bedtime", "put-away"], ["studying", "notifications-off"], ["breakfast", "breakfast-before-phone"],
+    ["waking_up", "put-away"], ["lunch", "put-away"], ["dinner", "put-away"],
+    ["leisure", "leave-phone-in-between"], ["sleeping", "phone-outside-bedroom"],
+  ] as const;
+  for (const [situation, actionId] of preferred) {
+    if (data.dayHabits?.assessment?.answers[situation] !== false
+      || active.some((record) => record.situation === situation)
+      || !canSuggestIntervention(data, active, actionId, situation)) continue;
+    const action = getIntervention(actionId);
+    if (!action) continue;
+    return {
+      situation, strategy: action.strategy, actionId,
+      title: describeChallenge({ strategy: action.strategy, situation, actionId, extraActions: [] }).title,
+      description: situation === "bedtime"
+        ? "Je gaf in Check aan dat je je telefoon geen uur voor het slapengaan weglegt. Wil je hier iets in veranderen?"
+        : "Dit moment komt uit jouw Check. Wil je hier iets veranderen aan je smartphonegebruik?",
+    };
+  }
 }
 
 export function goalChallengeContext(categoryId?: string): { situation?: SituationId; strategy?: StrategyId; actionId?: string } {
