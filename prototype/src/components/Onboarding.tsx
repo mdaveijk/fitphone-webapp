@@ -28,7 +28,7 @@ export function Onboarding({ variant }: { variant?: "name" | "work" }) {
             <img src="/fitphone-logo.png" width="28" height="28" alt="" />
             Fitphone
           </Link>
-          <ThemeToggle />
+          {!isSettings && <ThemeToggle />}
         </header>
         <Outlet />
       </div>

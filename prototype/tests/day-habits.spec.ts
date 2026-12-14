@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { dayHabits, type HabitAnswers } from "../src/lib/day-habits";
+import { WELLBEING_KEY } from "../src/lib/wellbeing";
 
 const clock = (page: Page) => page.locator("svg.day-clock");
 const sector = (page: Page, id: string) => clock(page).locator(`[data-habit="${id}"]`);
@@ -53,8 +55,10 @@ test("the assessment saves both answers, keeps their positions and resumes after
 
   await page.goto("/home");
   await expect(status(page, "no")).toHaveCount(2);
-  await page.getByRole("link", { name: "Ga verder" }).click();
-  await expect(page.getByText("Vraag 1 van 8")).toBeVisible();
+  await page.getByRole("button", { name: "Ga verder" }).click();
+  await expect(page.getByText("Vraag 3 van 8")).toBeVisible();
+  await page.getByRole("button", { name: "Vorige vraag" }).click();
+  await expect(page.getByText("Vraag 2 van 8")).toBeVisible();
   await expect(answer(page, "Nee")).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -62,7 +66,7 @@ test("configured challenges remain editable on the homepage clock", async ({ pag
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/home", { waitUntil: "domcontentloaded" });
-  await page.getByRole("link", { name: "Ontdek jouw dag" }).click();
+  await page.getByRole("button", { name: "Ontdek jouw dag" }).click();
   await page.getByRole("button", { name: "Aan de slag!" }).click();
   await answer(page, "Ja").click();
   await expect(sector(page, "waking_up").locator(".day-clock-fill")).toHaveCSS("animation-name", "none");
@@ -126,7 +130,7 @@ test("configured challenges remain editable on the homepage clock", async ({ pag
   await expect(sector(page, "breakfast")).toBeFocused();
   await expect(clock(page).locator('[data-chosen="true"]')).toHaveCount(1);
   await expect(sector(page, "studying")).toHaveAttribute("data-status", "no");
-  await page.getByRole("link", { name: "Bekijk jouw dag" }).click();
+  await page.getByRole("button", { name: "Bekijk jouw dag" }).click();
   await expect(status(page, "yes")).toHaveCount(7);
 });
 
@@ -150,13 +154,13 @@ test("all moments can be answered directly on the homepage in any order", async 
   await expect(status(page, "yes")).toHaveCount(4);
   await expect(status(page, "no")).toHaveCount(4);
   await expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await page.getByRole("link", { name: "Bekijk jouw dag" }).click();
+  await page.getByRole("button", { name: "Bekijk jouw dag" }).click();
   await expect(page.getByRole("heading", { name: "Zo ziet jouw dag eruit" })).toBeVisible();
 });
 
 test("an all-yes assessment leads to regular goals without requiring a challenge", async ({ page }) => {
   await page.goto("/home");
-  await page.getByRole("link", { name: "Ontdek jouw dag" }).click();
+  await page.getByRole("button", { name: "Ontdek jouw dag" }).click();
   await page.getByRole("button", { name: "Aan de slag!" }).click();
   await complete(page, Array(8).fill("Ja"));
   await expect(status(page, "yes")).toHaveCount(8);
@@ -165,5 +169,72 @@ test("an all-yes assessment leads to regular goals without requiring a challenge
   await expect(page.getByRole("link", { name: /^Gewoonte doorbreken/ })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "Studie" })).toBeVisible();
   await page.goto("/home");
-  await expect(page.getByRole("link", { name: "Bekijk jouw dag" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bekijk jouw dag" })).toBeVisible();
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`Home shows the wheel and relevant progress in ${colorScheme} mode`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/home", { waitUntil: "domcontentloaded" });
+    const progress = [
+      { title: "empty", answers: {}, count: 0, action: "Ontdek jouw dag", legend: [] },
+      { title: "partial", answers: { breakfast: false, sleeping: true }, count: 2, action: "Ga verder", legend: ["Doe ik al", "Doe ik nog niet", "Nog niet ingevuld"] },
+      {
+        title: "complete", count: 8, action: "Bekijk jouw dag", legend: ["Doe ik al", "Doe ik nog niet"],
+        answers: Object.fromEntries(dayHabits.map(({ id }, index) => [id, index % 2 === 0])),
+      },
+    ] satisfies { title: string; answers: HabitAnswers; count: number; action: string; legend: string[] }[];
+
+    for (const { title, answers, count, action, legend } of progress) {
+      await page.evaluate(({ key, answers }) => {
+        // An existing assessment can already contain all answers without a completion timestamp.
+        localStorage.setItem(key, JSON.stringify({
+          dayHabits: { assessment: { answers, position: "sleeping", startedAt: 1, updatedAt: 2 } },
+        }));
+      }, { key: WELLBEING_KEY, answers });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(page.locator("html")).toHaveCSS("color-scheme", colorScheme);
+      await expect(clock(page).locator(".day-clock-value")).toHaveText(`${count} / 8`);
+      await expect(clock(page).locator(".day-clock-unit")).toHaveText("Ingevuld");
+      await expect(clock(page).locator(".day-clock-caption svg")).toHaveCount(0);
+      await expect(clock(page).locator(".day-clock-label svg")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: action })).toBeVisible();
+      const legendItems = page.getByRole("list", { name: "Legenda" }).getByRole("listitem");
+      if (legend.length) await expect(legendItems).toHaveText(legend);
+      else await expect(page.getByRole("list", { name: "Legenda" })).toHaveCount(0);
+
+      for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        const labelLayout = await clock(page).locator(".day-clock-label text").evaluateAll((texts) => {
+          const wheel = texts[0].closest("svg")!;
+          const bounds = wheel.getBoundingClientRect();
+          const labels = texts.map((label) => label.getBoundingClientRect());
+          const matrix = wheel.getScreenCTM()!;
+          const centre = new DOMPoint(175, 135).matrixTransform(matrix);
+          const radius = 117 * matrix.a;
+          return labels.flatMap((label, index) => {
+            const clearance = Math.hypot(
+              Math.max(label.left - centre.x, centre.x - label.right, 0),
+              Math.max(label.top - centre.y, centre.y - label.bottom, 0),
+            ) - radius;
+            const clipped = label.left < bounds.left || label.right > bounds.right || label.top < bounds.top || label.bottom > bounds.bottom;
+            const overlapsLabel = labels.slice(index + 1).some((other) =>
+              label.right > other.left && label.left < other.right && label.bottom > other.top && label.top < other.bottom,
+            );
+            return clipped || overlapsLabel || clearance <= 1
+              ? [{ label: texts[index].textContent, clipped, overlapsLabel, clearance }]
+              : [];
+          });
+        });
+        expect(labelLayout, `labels fit at ${width}px`).toEqual([]);
+        if (width === 390 || (title === "partial" && width === 1280)) {
+          await page.screenshot({ path: testInfo.outputPath(`home-${title}-${colorScheme}-${width}.png`), fullPage: true });
+        }
+      }
+    }
+
+    await page.getByRole("button", { name: "Bekijk jouw dag" }).click();
+    await expect(page.getByRole("heading", { name: "Zo ziet jouw dag eruit" })).toBeVisible();
+  });
+}

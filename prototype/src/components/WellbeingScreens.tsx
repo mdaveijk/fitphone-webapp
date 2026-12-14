@@ -31,12 +31,13 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { CHALLENGE_DETAIL_PATH, CHALLENGE_PATH, DAY_CHOOSE_PATH, METHOD_PATH, NAME_PATH, getStepsSuffix } from "../lib/navigation";
+import { CHALLENGE_DETAIL_PATH, CHALLENGE_PATH, DAY_CHOOSE_PATH, METHOD_PATH, NAME_PATH, WELCOME_PATH, getStepsSuffix } from "../lib/navigation";
 import { localDate } from "../lib/validation";
 import { challengeCategories, getWellbeing, goals, saveWellbeing, type JournalEntry, type Reflection } from "../lib/wellbeing";
 import { DayChallengeCard, changeHabitDescription, changeHabitTitle } from "./DayChallengeScreens";
 import { useDaySuffix } from "./DayHabitControls";
 import { Icon } from "./Icon";
+import { ThemeToggle } from "./ThemeToggle";
 import { TopicCard, type TopicTheme } from "./TopicCard";
 
 function useSaveFeedback() {
@@ -299,8 +300,18 @@ export function JournalScreen() {
 export function SettingsScreen() {
   return (
     <div className="feature-list">
+      <section className="work-panel fitphone-card settings-theme">
+        <h2>Donkere modus</h2>
+        <ThemeToggle />
+      </section>
       <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={ShieldCheck} /> Privacy</span></summary><p>Je naam, metingen en andere Fitphone-gegevens worden lokaal in deze browser opgeslagen.</p></details>
-      <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={CircleHelp} /> Hulp</span></summary><p>Bekijk de uitleg van de Fitphone-stappen.</p><Link to={METHOD_PATH}>Hoe werkt het?</Link></details>
+      <details className="work-panel fitphone-card">
+        <summary><span className="with-inline-icon"><Icon glyph={CircleHelp} /> Hulp</span></summary>
+        <div className="settings-help-links">
+          <Link to={METHOD_PATH}>Hoe werkt het?</Link>
+          <Link to={WELCOME_PATH}>Bekijk het welkomstscherm</Link>
+        </div>
+      </details>
       <details className="work-panel fitphone-card"><summary><span className="with-inline-icon"><Icon glyph={Info} /> Over Fitphone</span></summary><p>Fitphone helpt je om bewuster met je smartphone om te gaan.</p></details>
       <Link className="onboarding-action onboarding-secondary" to={NAME_PATH}>Naam aanpassen</Link>
     </div>

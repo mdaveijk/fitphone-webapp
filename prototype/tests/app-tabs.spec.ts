@@ -29,7 +29,7 @@ test("tab navigation updates the active screen and browser history in the same d
   expect(await tabBar.evaluate((element) => element === document.querySelector(".fitphone-tabs"))).toBe(true);
 });
 
-test("the header theme toggle follows the system until a choice is saved", async ({ page }) => {
+test("the theme follows the system and can be changed in Settings", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/welkom");
   const root = page.locator("html");
@@ -47,18 +47,22 @@ test("the header theme toggle follows the system until a choice is saved", async
 
   await page.goto("/home");
   await expect(root).toHaveCSS("color-scheme", "dark");
+  await expect(toggle).toHaveCount(0);
   await page.getByRole("link", { name: "Kennis", exact: true }).click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("link", { name: "Slaap", exact: true }).click();
   const reader = page.getByRole("dialog", { name: "Slaap" });
   await expect(reader).toHaveCSS("color-scheme", "dark");
   await reader.getByRole("button", { name: "Terug naar Kennis" }).click();
 
   await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("link", { name: "Instellingen" }).click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await toggle.click();
   await page.reload();
   await expect(root).toHaveCSS("color-scheme", "light");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("link", { name: "Terug naar Home" }).click();
+  await expect(root).toHaveCSS("color-scheme", "light");
 });
 
 test("the theme toggle stays at the right edge on a scrolling screen", async ({ page }) => {

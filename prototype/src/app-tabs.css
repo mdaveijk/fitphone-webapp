@@ -55,8 +55,13 @@
   background: var(--onboarding-card);
 }
 
-.home-welcome-link {
-  justify-self: start;
+.fitphone-content:has(.day-dashboard) {
+  gap: clamp(18px, 4vw, 24px);
+  padding-inline: clamp(12px, 4.2vw, 22px);
+}
+
+.fitphone-content:has(.day-dashboard) > .fitphone-heading {
+  margin: 4px 5px 0;
 }
 
 .home-activity h2,

@@ -1,21 +1,52 @@
-import { Clock, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { dayHabits, dayStrategies, getAnswerCounts, getChallengeAction, isAssessmentComplete, updateHabitAnswer, type DayHabit } from "../lib/day-habits";
 import { DAY_INTRO_PATH, DAY_OVERVIEW_PATH, DAY_QUESTIONS_PATH } from "../lib/navigation";
-import { DayClockLegend, DayHabitClock } from "./DayHabitClock";
+import { DayClockLegend, DayHabitClock, type DayClockStatus } from "./DayHabitClock";
 import { HabitAnswerButtons, useDayHabits } from "./DayHabitControls";
 import { Icon } from "./Icon";
 
 export function DayHabitsHomeCard() {
+  const navigate = useNavigate();
   const { data, save, feedback } = useDayHabits();
   const [moment, setMoment] = useState<DayHabit>();
   const answers = data.assessment?.answers;
   const highlighted = dayHabits.filter(({ id }) => data.active?.[id]).map(({ id }) => id);
-  const { yes, answered } = getAnswerCounts(answers);
-  const complete = isAssessmentComplete(data.assessment);
-  const path = complete ? DAY_OVERVIEW_PATH : data.assessment ? DAY_QUESTIONS_PATH : DAY_INTRO_PATH;
-  const label = complete ? "Bekijk jouw dag" : data.assessment ? "Ga verder" : "Ontdek jouw dag";
+  const { yes, no, answered } = getAnswerCounts(answers);
+  const allAnswered = answered === dayHabits.length;
+  const label = allAnswered ? "Bekijk jouw dag" : answered ? "Ga verder" : "Ontdek jouw dag";
+  const statuses: DayClockStatus[] = [];
+  if (yes) statuses.push("yes");
+  if (no) statuses.push("no");
+  if (!allAnswered) statuses.push("empty");
+
+  function openDay() {
+    if (!answered) {
+      navigate(`${DAY_INTRO_PATH}?van=home`);
+      return;
+    }
+    if (isAssessmentComplete(data.assessment)) {
+      navigate(`${DAY_OVERVIEW_PATH}?van=home`);
+      return;
+    }
+
+    const saved = save((current) => {
+      if (!current.assessment) return current;
+      const { assessment } = current;
+      const next = dayHabits.find(({ id }) => typeof assessment.answers[id] !== "boolean");
+      return {
+        ...current,
+        assessment: next
+          ? { ...assessment, position: next.id }
+          : { ...assessment, completedAt: assessment.completedAt ?? Date.now() },
+      };
+    });
+    if (saved) {
+      const path = isAssessmentComplete(saved.assessment) ? DAY_OVERVIEW_PATH : DAY_QUESTIONS_PATH;
+      navigate(`${path}?van=home`);
+    }
+  }
 
   function updateStrategy(habit: DayHabit, value: string) {
     const strategy = dayStrategies.find(({ id }) => id === value);
@@ -34,18 +65,20 @@ export function DayHabitsHomeCard() {
     <section className="fitphone-card day-dashboard" aria-labelledby="day-dashboard-title">
       <header className="day-dashboard-copy">
         <h2 id="day-dashboard-title">Jouw 24 uur</h2>
-        <p>Kies een moment om je antwoord of challenge aan te passen.</p>
+        <p>Kies een moment van jouw dag.</p>
       </header>
       <DayHabitClock
         habits={dayHabits}
+        layout="home"
         answers={answers}
         highlighted={highlighted}
         highlightLabel="actieve challenge"
         onSelect={setMoment}
-        centre={{ icon: Clock, value: `${complete ? yes : answered} / ${dayHabits.length}`, label: complete ? "Doe ik al" : "Beantwoord" }}
+        centre={{ value: `${answered} / ${dayHabits.length}`, label: "Ingevuld" }}
       />
-      <DayClockLegend highlighted={highlighted.length ? "active" : undefined} />
-      <Link className="onboarding-action onboarding-secondary" to={`${path}?van=home`}>{label}</Link>
+      <button type="button" className="onboarding-action onboarding-primary day-dashboard-action" onClick={openDay}>{label}</button>
+      {answered > 0 && <DayClockLegend statuses={statuses} highlighted={highlighted.length ? "active" : undefined} />}
+      {!moment && feedback}
       {moment && (
         <DayMomentDialog
           moment={moment}

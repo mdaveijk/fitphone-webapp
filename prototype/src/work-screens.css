@@ -48,6 +48,23 @@
   margin-top: 6px;
 }
 
+.settings-theme {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.settings-help-links {
+  display: grid;
+  justify-items: start;
+  margin-top: 4px;
+}
+
+.settings-help-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .work-form,
 .work-fieldset,
 .feature-list {

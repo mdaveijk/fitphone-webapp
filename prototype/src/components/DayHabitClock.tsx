@@ -5,9 +5,6 @@ import { Icon } from "./Icon";
 
 const centreX = 175;
 const centreY = 135;
-const outerRadius = 105;
-const innerRadius = 55;
-const middleRadius = (outerRadius + innerRadius) / 2;
 
 function point(angle: number, xRadius: number, yRadius = xRadius) {
   const radians = angle * Math.PI / 180;
@@ -27,6 +24,7 @@ const legend = {
   no: { label: "Doe ik nog niet", icon: CircleX },
   empty: { label: "Nog niet ingevuld", icon: Circle },
 };
+export type DayClockStatus = keyof typeof legend;
 
 function getStatus(answer: boolean | null | undefined) {
   if (answer === true) return "yes";
@@ -34,11 +32,14 @@ function getStatus(answer: boolean | null | undefined) {
   return "empty";
 }
 
-export function DayClockLegend({ highlighted }: { highlighted?: "chosen" | "active" }) {
+export function DayClockLegend({ highlighted, statuses = ["yes", "no", "empty"] }: {
+  highlighted?: "chosen" | "active";
+  statuses?: readonly DayClockStatus[];
+}) {
   return (
     <ul className="day-legend" aria-label="Legenda">
-      {Object.entries(legend).map(([status, { label, icon }]) => (
-        <li key={status} data-status={status}><Icon glyph={icon} />{label}</li>
+      {statuses.map((status) => (
+        <li key={status} data-status={status}><Icon glyph={legend[status].icon} />{legend[status].label}</li>
       ))}
       {highlighted && (
         <li><span className="day-legend-outline" aria-hidden="true" />{highlighted === "active" ? "Actieve challenge" : "Gekozen moment"}</li>
@@ -56,12 +57,18 @@ type Props = {
   fill?: { id: HabitId; before: boolean | null | undefined; answer: boolean };
   centre: { icon?: LucideIcon; value?: string; label?: string };
   onSelect?: (habit: DayHabit) => void;
+  layout?: "home";
 };
 
 export function DayHabitClock({
-  habits, answers = {}, current, highlighted = [], highlightLabel = "gekozen moment", fill, centre, onSelect,
+  habits, answers = {}, current, highlighted = [], highlightLabel = "gekozen moment", fill, centre, onSelect, layout,
 }: Props) {
   const id = useId();
+  const home = layout === "home";
+  const outerRadius = home ? 117 : 105;
+  const innerRadius = home ? 56 : 55;
+  const middleRadius = (outerRadius + innerRadius) / 2;
+  const iconSize = home ? 24 : 20;
   const angle = 360 / habits.length;
   const gap = Math.min(1.7, angle / 10);
   const describeHabit = (habit: DayHabit) => [
@@ -74,13 +81,14 @@ export function DayHabitClock({
   return (
     <svg
       className="day-clock"
-      viewBox="0 0 350 270"
+      data-layout={layout}
+      viewBox={home ? "-5 -12 360 294" : "0 0 350 270"}
       role={onSelect ? "group" : "img"}
       aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-description`}
+      aria-describedby={onSelect ? undefined : `${id}-description`}
     >
       <title id={`${id}-title`}>Jouw 24 uur</title>
-      <desc id={`${id}-description`}>{habits.map(describeHabit).join(". ")}.</desc>
+      {!onSelect && <desc id={`${id}-description`}>{habits.map(describeHabit).join(". ")}.</desc>}
       <circle className="day-clock-centre" cx={centreX} cy={centreY} r={innerRadius - 3} />
       {habits.map((habit, index) => {
         const status = getStatus(answers[habit.id]);
@@ -93,7 +101,12 @@ export function DayHabitClock({
         const fillChange = fill?.id === habit.id && fill.answer === answers[habit.id] ? fill : undefined;
         const maskId = `${id}-fill-${habit.id}`;
         const [iconX, iconY] = point(midpoint, middleRadius);
-        const [labelX, labelY] = point(midpoint, 147, 126);
+        const [labelX, labelY] = point(midpoint, home ? 160 : 147, home ? 142 : 126);
+        const sideLabel = home && Math.abs(labelX - centreX) > 130;
+        const labelOnLeft = labelX < centreX;
+        const labelBelow = labelY > centreY;
+        const textX = sideLabel ? (labelOnLeft ? -3 : 353) : labelX;
+        const textY = sideLabel ? centreY + (labelBelow ? 80 : -80) : labelY;
         return (
           <g
             key={habit.id}
@@ -116,7 +129,7 @@ export function DayHabitClock({
             <path className="day-clock-sector" data-status={fillChange ? getStatus(fillChange.before) : status} d={shape} />
             {fillChange && (
               <g key={status}>
-                <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="350" height="270">
+                <mask id={maskId} maskUnits="userSpaceOnUse" x={centreX - outerRadius - 4} y={centreY - outerRadius - 4} width={2 * outerRadius + 8} height={2 * outerRadius + 8}>
                   <path
                     className="day-clock-fill"
                     d={`M ${point(start, middleRadius).join(" ")} ${arc(middleRadius, start, end, true)}`}
@@ -134,18 +147,21 @@ export function DayHabitClock({
                 d={segment(innerRadius - 2.5, outerRadius + 3, start - 0.6, end + 0.6)}
               />
             )}
-            <g className="day-clock-symbol" transform={`translate(${iconX - 10}, ${iconY - (status === "empty" ? 10 : 14)})`}>
-              <Icon glyph={habit.icon} size="button" />
+            <g className="day-clock-symbol" transform={`translate(${iconX - iconSize / 2}, ${iconY - iconSize / 2 - (status === "empty" ? 0 : 4)})`}>
+              <Icon glyph={habit.icon} size={home ? "navigation" : "button"} />
               {status !== "empty" && (
-                <g transform="translate(5, 19)">
+                <g transform={`translate(${(iconSize - 10) / 2}, ${iconSize - 1})`}>
                   {status === "yes" ? <Check size={10} strokeWidth={2.75} /> : <X size={10} strokeWidth={2.75} />}
                 </g>
               )}
             </g>
             {onSelect && <path className="day-clock-interaction" d={shape} />}
-            <g className="day-clock-label" data-current={active || undefined} transform={`translate(${labelX}, ${labelY})`}>
-              <g transform="translate(-8, -13)"><Icon glyph={habit.icon} /></g>
-              <text y="16" textAnchor="middle">{habit.clockLabel}</text>
+            <g className="day-clock-label" data-current={active || undefined} transform={`translate(${textX}, ${textY})`}>
+              <text
+                data-side={sideLabel ? (labelBelow ? "lower" : "upper") : undefined}
+                dominantBaseline="central"
+                textAnchor={sideLabel ? (labelOnLeft ? "start" : "end") : "middle"}
+              >{habit.clockLabel}</text>
             </g>
           </g>
         );
@@ -155,7 +171,7 @@ export function DayHabitClock({
           <g transform={`translate(${centreX - 12}, ${centreY - 34})`}><Icon glyph={centre.icon} size="navigation" /></g>
         )}
         {centre.value && <text className="day-clock-value" x={centreX} y={centreY + (centre.icon ? 12 : 5)}>{centre.value}</text>}
-        {centre.label && <text x={centreX} y={centreY + (centre.icon ? 28 : 23)}>{centre.label}</text>}
+        {centre.label && <text className="day-clock-unit" x={centreX} y={centreY + (centre.icon ? 28 : 23)}>{centre.label}</text>}
       </g>
     </svg>
   );

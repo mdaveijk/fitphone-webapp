@@ -1,7 +1,7 @@
 import { BookOpen, ChartNoAxesColumn, ChevronRight, CircleHelp, Footprints, House, LibraryBig, Settings } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
 import { FITPHONE_STEPS } from "../lib/fitphone-steps";
-import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH, WELCOME_PATH } from "../lib/navigation";
+import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH } from "../lib/navigation";
 import { readOnboardingName } from "../lib/onboarding-profile";
 import { loadMeasurements } from "../lib/storage";
 import { getWellbeing } from "../lib/wellbeing";
@@ -9,7 +9,6 @@ import { DayHabitsHomeCard } from "./DayHabitsHomeCard";
 import { Icon } from "./Icon";
 import { formatDuration } from "./Overview";
 import { KnowledgeScreen } from "./KnowledgeScreen";
-import { ThemeToggle } from "./ThemeToggle";
 import { JournalScreen } from "./WellbeingScreens";
 
 export const APP_TABS = [
@@ -56,9 +55,6 @@ function Home() {
           ) : <h2>Je metingen konden niet worden geladen</h2>}
         </section>
       )}
-      <Link className="onboarding-video home-welcome-link" to={WELCOME_PATH}>
-        <span>Bekijk het welkomstscherm</span>
-      </Link>
     </>
   );
 }
@@ -113,7 +109,6 @@ export function AppTabs() {
             Fitphone
           </Link>
           <Link className="settings-link" to={SETTINGS_PATH} aria-label="Instellingen"><Icon glyph={Settings} size="navigation" /></Link>
-          <ThemeToggle />
         </header>
         <main className="fitphone-content">
           <Outlet />
