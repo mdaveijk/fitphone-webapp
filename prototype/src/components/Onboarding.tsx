@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Play, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link, Outlet, useMatch, useSearchParams } from "react-router";
 import { FITPHONE_STEPS } from "../lib/fitphone-steps";
 import { HOME_PATH, METHOD_PATH, NAME_PATH, SETTINGS_PATH, STEPS_PATH, WELCOME_PATH, getStepsSuffix } from "../lib/navigation";
@@ -58,14 +58,21 @@ export function WorkPage({
   title,
   back,
   section,
+  beforeTitle,
   children,
 }: {
   title: string;
   back?: { label: string } & ({ to: string; keepStepsSource?: boolean } | { onClick: () => void });
   section?: { label: string; icon: LucideIcon };
+  beforeTitle?: ReactNode;
   children: ReactNode;
 }) {
   const [params] = useSearchParams();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const questionnaire = Boolean(beforeTitle);
+  useEffect(() => {
+    if (questionnaire) heading.current?.focus({ preventScroll: true });
+  }, [questionnaire, title]);
   const suffix = getStepsSuffix(params);
   const defaultBack: { to: string; label: string; keepStepsSource?: boolean } = suffix
     ? { to: STEPS_PATH, label: "Terug naar stappen" }
@@ -77,7 +84,7 @@ export function WorkPage({
   return (
     <main className="onboarding-main onboarding-detail">
       <title>{`${title} · Fitphone`}</title>
-      <div className="work-heading" data-section={section?.label}>
+      <div className="work-heading" data-section={section?.label} data-questionnaire={questionnaire || undefined}>
         {"onClick" in destination ? (
           <button type="button" className="work-back" onClick={destination.onClick} aria-label={destination.label}>
             <Icon glyph={ChevronLeft} size="button" />
@@ -88,7 +95,8 @@ export function WorkPage({
           </Link>
         )}
         {section && <span className="work-section with-inline-icon"><Icon glyph={section.icon} size="button" />{section.label}</span>}
-        <h1 className="onboarding-title">{title}</h1>
+        {beforeTitle}
+        <h1 className="onboarding-title" ref={heading} tabIndex={questionnaire ? -1 : undefined}>{title}</h1>
       </div>
       {children}
     </main>

@@ -49,7 +49,7 @@ function Home() {
                 {new Intl.DateTimeFormat("nl-NL", { dateStyle: "long" }).format(new Date(`${latest.date}T12:00:00`))}
               </time>
               {latest.screenTimeMinutes !== null && (
-                <p>{formatDuration(latest.screenTimeMinutes)} schermtijd</p>
+                <p>{formatDuration(latest.screenTimeMinutes)} schermtijd{latest.period === "weekly" ? " per dag" : ""}</p>
               )}
             </div>
           ) : <h2>Je metingen konden niet worden geladen</h2>}

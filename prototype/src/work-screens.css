@@ -114,10 +114,6 @@
   gap: 8px;
 }
 
-.entry-app {
-  gap: 8px;
-}
-
 .work-text-button {
   justify-self: start;
   min-height: 44px;
@@ -180,17 +176,6 @@
 
 .data-list li:last-child {
   border-bottom: 0;
-}
-
-.week-list li {
-  display: grid;
-  grid-template-columns: 42px minmax(10px, 1fr) max-content;
-  min-height: 29px;
-}
-
-.week-list strong {
-  min-width: 86px;
-  text-align: right;
 }
 
 .chart-track,
