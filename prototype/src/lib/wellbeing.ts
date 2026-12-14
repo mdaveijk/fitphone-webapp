@@ -1,6 +1,5 @@
 import { isDayHabits, type DayHabits } from "./day-habits";
-
-export const goals = ["Studie", "Werk", "Hobby", "Sport", "Lezen", "Vrienden en familie", "Huishoudelijke taken", "Persoonlijke ontwikkeling", "Slaap of rust", "Anders"] as const;
+import { getGoalActivity, goalStatement, isPersonalGoal, type GoalAnswers, type PersonalGoal } from "./personal-goals";
 
 export const challengeCategories = [
   { id: "notifications", title: "Meldingen en onderbrekingen", action: "Zet niet-essentiële meldingen uit" },
@@ -16,6 +15,7 @@ export type Reflection = { learned: string; helped: string; next: string };
 type Wellbeing = {
   goals?: string[];
   customGoals?: string[];
+  personalGoals?: PersonalGoal[];
   challenge?: { action: string; endsAt: number } | null;
   journal?: Record<string, JournalEntry>;
   reflections?: Record<string, Reflection>;
@@ -30,9 +30,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isWellbeing(value: unknown): value is Wellbeing {
   if (!isRecord(value)) return false;
-  const { goals, customGoals, challenge, journal, reflections, dayHabits } = value;
+  const { goals, customGoals, personalGoals, challenge, journal, reflections, dayHabits } = value;
   return (goals === undefined || (Array.isArray(goals) && goals.every((goal) => typeof goal === "string")))
     && (customGoals === undefined || (Array.isArray(customGoals) && customGoals.every((goal) => typeof goal === "string")))
+    && (personalGoals === undefined || (Array.isArray(personalGoals) && personalGoals.every(isPersonalGoal)))
     && (challenge == null || (isRecord(challenge) && typeof challenge.action === "string" && typeof challenge.endsAt === "number"))
     && (dayHabits === undefined || isDayHabits(dayHabits))
     && (journal === undefined || (isRecord(journal) && Object.values(journal).every((entry) => isRecord(entry))))
@@ -60,4 +61,54 @@ export function saveWellbeing(update: (current: Wellbeing) => Partial<Wellbeing>
   const saved = { ...current, ...update(current) };
   localStorage.setItem(WELLBEING_KEY, JSON.stringify(saved));
   return saved;
+}
+
+export function getLegacyGoals(data: Wellbeing) {
+  return [...new Set([...(data.goals ?? []), ...(data.customGoals ?? [])])];
+}
+
+export function getGoalSummaries(data: Wellbeing) {
+  const summaries = (data.personalGoals ?? []).map((goal) => {
+    const entry = getGoalActivity(goal.categoryId, goal.activityId);
+    return entry ? goalStatement(entry.activity, goal.answers) ?? entry.activity.label : "Opgeslagen doel";
+  });
+  return [...summaries, ...(data.goals ?? [])];
+}
+
+export function savePersonalGoal(categoryId: string, activityId: string, answers: GoalAnswers, existingId?: string) {
+  const entry = getGoalActivity(categoryId, activityId);
+  if (!entry || !goalStatement(entry.activity, answers)) throw new Error("Dit doel is onvolledig.");
+
+  const applicableAnswers: GoalAnswers = {};
+  for (const { id, options } of entry.activity.questions) {
+    const value = answers[id];
+    if (value !== undefined && options.includes(value)) applicableAnswers[id] = value;
+  }
+
+  return saveWellbeing((current) => {
+    const goals = current.personalGoals ?? [];
+    const previous = existingId
+      ? goals.find((goal) => goal.id === existingId && goal.categoryId === categoryId && goal.activityId === activityId)
+      : goals.find((goal) => goal.categoryId === categoryId && goal.activityId === activityId);
+    if (existingId && !previous) throw new Error("Dit doel is niet meer beschikbaar.");
+    const goal: PersonalGoal = {
+      id: previous?.id ?? `${categoryId}-${activityId}`,
+      type: "activity",
+      categoryId,
+      activityId,
+      answers: applicableAnswers,
+    };
+    return { personalGoals: previous ? goals.map((item) => item.id === previous.id ? goal : item) : [...goals, goal] };
+  });
+}
+
+export function removePersonalGoal(id: string) {
+  return saveWellbeing((current) => ({ personalGoals: current.personalGoals?.filter((goal) => goal.id !== id) }));
+}
+
+export function removeLegacyGoal(label: string) {
+  return saveWellbeing((current) => ({
+    goals: current.goals?.filter((goal) => goal !== label),
+    customGoals: current.customGoals?.filter((goal) => goal !== label),
+  }));
 }

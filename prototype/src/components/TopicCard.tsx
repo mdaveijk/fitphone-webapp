@@ -10,6 +10,7 @@ type TopicCardProps = {
   icon: LucideIcon;
   theme: TopicTheme;
   decoration?: "orbit" | "waves" | "none";
+  layout?: "tile" | "row";
   disabled?: boolean;
 } & (
   | { variant: "selectable"; selected: boolean; onSelect: (selected: boolean) => void }
@@ -17,7 +18,7 @@ type TopicCardProps = {
 );
 
 export function TopicCard(props: TopicCardProps) {
-  const { title, description, icon, theme, decoration = "orbit", disabled } = props;
+  const { title, description, icon, theme, decoration = "orbit", layout, disabled } = props;
   const selectable = props.variant === "selectable";
   const artwork = (
     <>
@@ -35,7 +36,7 @@ export function TopicCard(props: TopicCardProps) {
 
   if (selectable) {
     return (
-      <label className="topic-card" data-topic-theme={theme} data-variant={props.variant}>
+      <label className="topic-card" data-topic-theme={theme} data-variant={props.variant} data-layout={layout}>
         <input type="checkbox" checked={props.selected} disabled={disabled} onChange={(event) => props.onSelect(event.target.checked)} />
         {artwork}
       </label>
@@ -44,14 +45,14 @@ export function TopicCard(props: TopicCardProps) {
 
   if (disabled) {
     return (
-      <span className="topic-card" data-topic-theme={theme} data-variant={props.variant} role="link" aria-disabled="true">
+      <span className="topic-card" data-topic-theme={theme} data-variant={props.variant} data-layout={layout} role="link" aria-disabled="true">
         {artwork}
       </span>
     );
   }
 
   return (
-    <Link className="topic-card" data-topic-theme={theme} data-variant={props.variant} to={props.to} state={props.state}>
+    <Link className="topic-card" data-topic-theme={theme} data-variant={props.variant} data-layout={layout} to={props.to} state={props.state}>
       {artwork}
     </Link>
   );

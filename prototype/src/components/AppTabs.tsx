@@ -4,7 +4,7 @@ import { FITPHONE_STEPS } from "../lib/fitphone-steps";
 import { FROM_STEPS, HOME_PATH, JOURNAL_PATH, KNOWLEDGE_PATH, METHOD_PATH, SETTINGS_PATH, STEPS_PATH } from "../lib/navigation";
 import { readOnboardingName } from "../lib/onboarding-profile";
 import { loadMeasurements } from "../lib/storage";
-import { getWellbeing } from "../lib/wellbeing";
+import { getGoalSummaries, getWellbeing } from "../lib/wellbeing";
 import { DayHabitsHomeCard } from "./DayHabitsHomeCard";
 import { Icon } from "./Icon";
 import { formatDuration } from "./Overview";
@@ -31,13 +31,13 @@ function Home() {
   const name = readOnboardingName();
   const latest = activity?.[0];
   const wellbeing = getWellbeing();
-  const hasGoals = Boolean(wellbeing.goals?.length);
+  const goals = getGoalSummaries(wellbeing);
 
   return (
     <>
       <h1 className="fitphone-heading">{name ? `Welkom, ${name}!` : "Welkom terug"}</h1>
       <DayHabitsHomeCard />
-      {hasGoals && <section className="work-panel fitphone-card"><h2>Jouw doelen</h2><p>{wellbeing.goals?.join(", ")}</p></section>}
+      {goals.length > 0 && <section className="work-panel fitphone-card"><h2>Jouw doelen</h2><p>{goals.join(" · ")}</p></section>}
       {wellbeing.challenge && <section className="work-panel fitphone-card"><h2>Jouw challenge</h2><p>{wellbeing.challenge.action}</p></section>}
       {(latest || !activity) && (
         <section className="fitphone-card home-activity">
@@ -62,7 +62,7 @@ function Home() {
 function Steps() {
   const activity = readActivity();
   const wellbeing = getWellbeing();
-  const hasOtherActivity = wellbeing.goals?.length || wellbeing.challenge || wellbeing.dayHabits?.assessment
+  const hasOtherActivity = wellbeing.goals?.length || wellbeing.personalGoals?.length || wellbeing.challenge || wellbeing.dayHabits?.assessment
     || Object.keys(wellbeing.journal ?? {}).length || Object.keys(wellbeing.reflections ?? {}).length;
   const showIntro = activity?.length === 0 && !hasOtherActivity;
 

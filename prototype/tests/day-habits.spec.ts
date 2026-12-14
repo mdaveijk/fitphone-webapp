@@ -167,7 +167,7 @@ test("an all-yes assessment leads to regular goals without requiring a challenge
   await expect(page.getByText(/Je doet alle gewoontes al/)).toBeVisible();
   await page.getByRole("link", { name: "Bekijk je persoonlijke doelen" }).click();
   await expect(page.getByRole("link", { name: /^Gewoonte doorbreken/ })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "Studie" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Studie", exact: true })).toBeVisible();
   await page.goto("/home");
   await expect(page.getByRole("button", { name: "Bekijk jouw dag" })).toBeVisible();
 });
