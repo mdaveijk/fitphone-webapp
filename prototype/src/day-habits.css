@@ -561,10 +561,6 @@
   gap: 9px;
 }
 
-.day-check-link {
-  background: var(--onboarding-card);
-}
-
 .day-moment-dialog {
   width: min(calc(100% - 32px), 402px);
   max-height: calc(100dvh - 32px);

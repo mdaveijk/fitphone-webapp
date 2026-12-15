@@ -20,7 +20,7 @@ Open http://localhost:5173 to start. After onboarding, this address opens Home. 
 - The introductory video link uses `INTRO_VIDEO_URL` in [`Onboarding.tsx`](src/components/Onboarding.tsx).
 - **Aan de slag!** opens the optional name step. **Verder** continues to Stappen and remembers the name in this browser for the Home greeting. Continuing with an empty field clears a previously saved name.
 - The **Jouw 24 uur** clock on Home lets users select any moment to edit its answer or challenge. Those edits are saved in the browser. Stappen shows **Nieuw bij Fitphone?** when there is no saved activity.
-- **Check → Gegevens invullen** saves manual screen time, counts and optional app usage against the entered date and device. Check shows the saved day and a seven-day view of screen time. Choose, the 24-hour challenge, Change and Dagboek also save locally. Kennis offers short tips by topic.
+- **Check → Gegevens invullen** saves manual screen time, counts and optional app usage against the entered date and device. The Check calendar opens saved entries, and the chart shows screen time, pick-ups or unlocks, and notifications for the selected month. The week view shows the recorded daily averages. Choose, the 24-hour challenge, Change and Dagboek also save locally. Kennis offers short tips by topic.
 
 ## Choose and Kennis
 

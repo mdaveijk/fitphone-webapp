@@ -179,7 +179,10 @@ test("Check groups its questions, reuses the clock and saves a completed daily m
   await page.goto("/stappen");
   const timeOrigin = await page.evaluate(() => performance.timeOrigin);
   await page.getByRole("link", { name: /^Check / }).click();
-  await expect(page.getByRole("region", { name: "Jouw voortgang" })).toContainText("Hier verschijnt je voortgang");
+  const graph = page.getByRole("region", { name: "Gebruik over tijd" });
+  await expect(graph).toContainText("Geen gegevens voor deze meting in deze maand.");
+  await expect(page.getByRole("heading", { name: "Jouw voortgang" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^24 uur challenge/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Gegevens invullen" }).click();
   const sections = page.getByRole("list", { name: "Onderdelen van Check" });
   await expect(sections.locator('[aria-current="step"]')).toHaveText("Gedrag");
@@ -234,8 +237,12 @@ test("Check groups its questions, reuses the clock and saves a completed daily m
   await expect(page).toHaveURL(/\/check\?.*datum=2026-01-14/);
   await expect(page.getByRole("status")).toContainText("Je Check is afgerond");
   await expect(page.getByRole("combobox", { name: "Meetdatum" })).toHaveValue("2026-01-14/ios");
-  await expect(page.getByRole("region", { name: "Jouw voortgang" })).toContainText("4 u 32 min");
-  await expect(page.getByText("0", { exact: true })).toBeVisible();
+  await expect(page.getByRole("table").getByRole("button", { name: /14 januari 2026, meting opgeslagen/, pressed: true })).toBeVisible();
+  await expect(graph).toContainText("4 u 32 min");
+  await graph.getByRole("button", { name: "Pick-ups" }).click();
+  await expect(graph.getByText("0", { exact: true })).toBeVisible();
+  await graph.getByRole("button", { name: "Meldingen" }).click();
+  await expect(graph.getByText("32", { exact: true })).toBeVisible();
   await expect(page.getByText("Voorbeeldapp")).toBeVisible();
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).measurements, STORAGE_KEY);
   expect(saved).toMatchObject([{ pickups: 0, notifications: 32, topApps: ["Voorbeeldapp"], reflection: { satisfaction: 0, relationship: 10, impact: 5 } }]);
@@ -295,16 +302,63 @@ test.describe("Check on a small touch screen", () => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: testInfo.outputPath("check-reflection-dark-320.png"), fullPage: true });
     await page.getByRole("button", { name: "Check afronden" }).tap();
-    const graph = page.getByRole("region", { name: "Jouw voortgang" });
+    const graph = page.getByRole("region", { name: "Gebruik over tijd" });
     await expect(graph).toContainText("2 u 0 min");
-    await expect(page.getByText("12,5", { exact: true })).toBeVisible();
-    await expect(page.getByText("8,25", { exact: true })).toBeVisible();
+    await graph.getByRole("button", { name: "Meldingen" }).tap();
+    await expect(graph.getByText("12,5", { exact: true })).toBeVisible();
+    await graph.getByRole("button", { name: "Ontgrendelingen" }).tap();
+    await expect(graph.getByText("8,25", { exact: true })).toBeVisible();
     await graph.getByRole("button", { name: "Dag", exact: true }).tap();
+    await expect(graph.getByText("42", { exact: true })).toBeVisible();
+    await graph.getByRole("button", { name: "Schermtijd" }).tap();
     await expect(graph).toContainText("0 u 45 min");
     await expect(graph).not.toContainText("2 u 0 min");
+    expect(await page.getByRole("main").evaluate((main) => main.scrollWidth)).toBeLessThanOrEqual(320);
     await page.getByRole("combobox", { name: "Meetdatum" }).selectOption("2026-01-15/android");
     await expect(page.getByText("0 u 23 min")).toBeVisible();
   });
+});
+
+test("the Check calendar browses a month of saved entries and graphs partial data in date order", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 14, 12));
+  const base: Measurement = {
+    date: "2026-12-14", platform: "ios", source: "manual", period: "daily", screenTimeMinutes: 45,
+    pickups: null, pickupMetric: null, notifications: 12, apps: [], topApps: ["Spotify"],
+    reflection: { satisfaction: 5, relationship: 5, impact: 5 }, completedAt: 1,
+  };
+  await page.addInitScript(({ key, measurements }) => {
+    localStorage.setItem(key, JSON.stringify({ version: 1, measurements }));
+  }, { key: STORAGE_KEY, measurements: [
+    base,
+    { ...base, date: "2026-12-12", screenTimeMinutes: null, notifications: 0, topApps: ["WhatsApp"] },
+    { ...base, date: "2026-11-30", screenTimeMinutes: 120, notifications: null },
+  ] });
+  await page.goto("/check");
+
+  const calendar = page.getByRole("table");
+  const graph = page.getByRole("region", { name: "Gebruik over tijd" });
+  await expect(page.getByText("Vandaag, 14 december 2026")).toBeVisible();
+  await expect(calendar).toHaveAccessibleName("december 2026");
+  await expect(calendar.getByRole("button", { name: /14 december 2026/, pressed: true })).toHaveAttribute("aria-current", "date");
+  await expect(calendar.getByRole("button", { name: /15 december 2026/ })).toBeDisabled();
+  const bars = graph.getByRole("listitem");
+  await expect(bars).toHaveCount(2);
+  await expect(bars.first().locator("time")).toHaveAttribute("datetime", "2026-12-12");
+  await expect(bars.first()).toContainText("Onbekend");
+  await expect(bars.last()).toContainText("0 u 45 min");
+
+  await graph.getByRole("button", { name: "Meldingen" }).click();
+  await expect(bars.first().getByText("0", { exact: true })).toBeVisible();
+  await expect(bars.last().getByText("12", { exact: true })).toBeVisible();
+  await calendar.getByRole("button", { name: /12 december 2026, meting opgeslagen/ }).click();
+  await expect(page.getByRole("list", { name: "Meest gebruikte apps" })).toContainText("WhatsApp");
+
+  await page.getByRole("button", { name: "Vorige maand" }).click();
+  await expect(calendar).toHaveAccessibleName("november 2026");
+  await expect(calendar.getByRole("button", { name: /30 november 2026/, pressed: true })).toBeVisible();
+  await graph.getByRole("button", { name: "Schermtijd" }).click();
+  await expect(bars).toHaveCount(1);
+  await expect(bars.first()).toContainText("2 u 0 min");
 });
 
 test("Dagboek, Kennis and Instellingen use the shared app navigation", async ({ page }, testInfo) => {

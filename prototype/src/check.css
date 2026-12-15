@@ -58,6 +58,10 @@
   color: var(--onboarding-accent);
 }
 
+.check-today {
+  font-size: 0.875rem;
+}
+
 .check-form,
 .check-next {
   display: grid;
@@ -261,23 +265,95 @@ button.check-chip:hover:not(:disabled),
   font-size: 13px;
 }
 
-.check-progress {
-  gap: 9px;
+.check-history {
+  min-width: 0;
+  gap: 10px;
 }
 
-.check-progress > p {
-  color: var(--onboarding-muted);
+.check-history > p {
   font-size: 13px;
+}
+
+.check-chart-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.check-chart-metrics button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--onboarding-line);
+  border-radius: 10px;
+  background: var(--onboarding-surface);
+  color: var(--onboarding-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.check-chart-metrics button[aria-pressed="true"] {
+  border-color: var(--onboarding-accent);
+  background: var(--onboarding-highlight);
+  color: var(--onboarding-accent);
+}
+
+.check-chart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(68px, 1fr);
+  margin: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  list-style: none;
+  font-size: 0.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .check-chart li {
   display: grid;
-  grid-template-columns: 49px minmax(0, 1fr) minmax(69px, auto);
-  min-height: 29px;
+  grid-template-rows: 1fr 5.5rem auto;
+  min-width: 0;
 }
 
-.check-chart strong {
-  text-align: right;
+.check-chart time {
+  grid-row: 3;
+  padding: 4px 2px 2px;
+  white-space: nowrap;
+}
+
+.check-chart li[data-selected="true"] time {
+  color: var(--onboarding-accent);
+  font-weight: 800;
+}
+
+.check-chart-value {
+  grid-row: 1;
+  align-self: end;
+  display: grid;
+  gap: 2px;
+  padding: 0 4px 5px;
+}
+
+.check-chart-value span {
+  color: var(--onboarding-muted);
+}
+
+.check-chart-track {
+  grid-row: 2;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  border-bottom: 1px solid var(--onboarding-secondary-line);
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--onboarding-line) calc(25% - 1px) 25%);
+}
+
+.check-chart-bar {
+  width: min(45%, 30px);
+  min-height: 2px;
+  border-radius: 5px 5px 0 0;
+  background: var(--onboarding-accent);
 }
 
 .check-chart-empty {
