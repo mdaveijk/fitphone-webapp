@@ -17,8 +17,11 @@ async function complete(page: Page, answers: Array<"Ja" | "Nee">) {
 test("the assessment saves both answers, keeps their positions and resumes after reload", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/check?van=stappen", { waitUntil: "domcontentloaded" });
+  await page.getByRole("link", { name: "Gegevens invullen" }).click();
+  await page.getByLabel("Minuten", { exact: true }).fill("30");
+  await page.getByRole("button", { name: "Verder naar gewoontes" }).click();
   await page.getByRole("link", { name: /^24 uur challenge/ }).click();
-  await expect(page.getByRole("link", { name: "Terug naar Check" })).toHaveAttribute("href", "/check?van=stappen");
+  await expect(page.getByRole("link", { name: "Terug naar gewoontes" })).toHaveAttribute("href", "/check/gewoontes?van=stappen");
   await page.screenshot({ path: testInfo.outputPath("day-intro-390.png"), fullPage: true });
   await page.getByRole("button", { name: "Aan de slag!" }).click();
   await expect(status(page, "empty")).toHaveCount(8);
@@ -26,13 +29,18 @@ test("the assessment saves both answers, keeps their positions and resumes after
   const wakeShape = await wake.locator(".day-clock-sector").getAttribute("d");
   const next = page.getByRole("button", { name: "Volgende" });
   await expect(next).toBeDisabled();
-  const initialPosition = (await clock(page).boundingBox())!.y;
+  const clockPosition = () => clock(page).evaluate((element) => {
+    const panel = element.closest("main")!;
+    return element.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
+  });
+  const initialPosition = await clockPosition();
   await answer(page, "Ja").click();
   await expect(status(page, "yes")).toHaveCount(1);
   await expect(wake.locator(".day-clock-fill")).toHaveCSS("animation-duration", "0.4s");
   await expect(clock(page).locator(".day-clock-fill")).toHaveCount(1);
   await next.click();
-  expect((await clock(page).boundingBox())!.y).toBeCloseTo(initialPosition);
+  await expect(page.getByText("Vraag 2 van 8")).toBeVisible();
+  expect(await clockPosition()).toBeCloseTo(initialPosition);
   await answer(page, "Nee").click();
   await expect(status(page, "no")).toHaveCount(1);
   await expect(sector(page, "breakfast")).toHaveAttribute("data-status", "no");
